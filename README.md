@@ -65,7 +65,7 @@ It ends with the counts and the path of `itten-report/report.html`, which shows 
 node -e 'for (const f of require("./itten-report/report.json").findings) console.log(f.severity, f.check, f.message)'
 ```
 
-On TodoMVC's React example, which Itten had never been run on, steps 3 to 5 printed this (the full run is under [Evidence](#evidence)):
+On TodoMVC's React example, which Itten had never been run on, served from its repository's root, steps 4 and 5 printed this ([docs/evidence.md](docs/evidence.md) has the whole run):
 
 ```text
 error overflow Text spills 34.31 px out of blockquote.quote.
@@ -94,7 +94,7 @@ kill $SERVER
 
 Add `itten-report/` to `.gitignore`. From here, [`ITTEN.md`](ITTEN.md) covers a system file of your own, the Action and `itten fix`.
 
-**If it stops.** There is no `--help`: an unknown flag exits 64 and prints the usage line, and the [reference](docs/reference/inspect.md) lists every flag. Exit 75 means the page did not answer or answered with a server error; check that the server in step 3 is still running. In 0.5.0 that server exits at once, without a message, when `itten/` is a symbolic link to a checkout elsewhere; a submodule or a copy works. A `page-load` error names a request that failed. Serve the folder the site expects as its root, or the page measured is its error state: TodoMVC's example asks for `/learn.json` at the root of the repository, so serving only the example's own folder gave a 404 there.
+**If it stops.** There is no `--help`: an unknown flag exits 64 and prints the usage line, and the [reference](docs/reference/inspect.md) lists every flag. Exit 75 means the page did not answer or answered with a server error; check that the server in step 3 is still running. In 0.5.0 that server exits at once, without a message, when `itten/` is a symbolic link to a checkout elsewhere; a submodule or a copy works. A `page-load` error names a request that failed. Serve the folder the site expects as its root, or the page measured is its error state.
 
 ## How it compares
 
@@ -118,15 +118,7 @@ Add `itten-report/` to `.gitignore`. From here, [`ITTEN.md`](ITTEN.md) covers a 
 
 ## Evidence
 
-**On a project it had never seen.** TodoMVC's React example (commit `ff43b02` of [tastejs/todomvc](https://github.com/tastejs/todomvc)), served from its repository's root and inspected without a system file on <!--n:results.todomvc.quick.date-->2026-11-27<!--/n-->:
-
-- The fast tier reported <!--n:results.todomvc.fast.error-->5<!--/n--> errors, <!--n:results.todomvc.fast.warning-->2<!--/n--> warnings and <!--n:results.todomvc.fast.info-->1<!--/n--> info in <!--n:results.todomvc.fast.seconds-->11.4<!--/n--> s. Quick mode reported <!--n:results.todomvc.quick.error-->6<!--/n--> errors, <!--n:results.todomvc.quick.warning-->16<!--/n--> warnings and <!--n:results.todomvc.quick.info-->1<!--/n--> info in <!--n:results.todomvc.quick.seconds-->33.1<!--/n--> s, in Chromium and WebKit.
-- **Confirmed by hand.** From 899 px up, the sidebar's four "Official Resources" links are 16 px tall and 20 px apart, under the 24 px of WCAG 2.5.8. Its font sizes and margins are set in px, so none of its 23 text elements follows the reader's text size (`text-resize`, `spacing-unit`). Its dashed `hr` lines sit on fractional pixels.
-- **Measured right, but meant.** Both `overflow` errors are text the design places outside its box on purpose: the `todos` heading above its card and a quotation's credit below the quotation.
-- **Not verified.** The page was served locally, not from todomvc.com. The Mac was busy (another project's virtual machine was running, and the load average was 5 on 14 cores), so no timed finding could have counted; none was raised. Firefox did not start. Only the empty list was inspected, since Itten adds no items.
-- **A defect it showed in 0.5.0.** Every crop of the sidebar's findings was taken at 320 px, where the sidebar is off the screen, so those crops are blank.
-
-**On its own fixtures.** The test print plants <!--n:defects-->49<!--/n--> defects across <!--n:checks-planted-->31<!--/n--> of the <!--n:checks-->32<!--/n--> checks. At the tag, every one was caught, all <!--n:results.fixtures.mac.findings-->57<!--/n--> findings were true positives and the clean twins reported <!--n:results.fixtures.mac.twinFindings-->0<!--/n-->, on the Mac and on GitHub's Linux runner with Firefox running. CI fails on any miss, on every push and pull request. A full mutation run caught <!--n:results.mutation.full.caught-->2,400<!--/n--> of <!--n:results.mutation.full.mutants-->2,400<!--/n--> seeded defects. The fixtures were written alongside the checks, so they show that the checks work as designed, not how much they find on a site of yours. [docs/evidence.md](docs/evidence.md) has every measurement, its command and its date, and what CI checks.
+The test print plants <!--n:defects-->49<!--/n--> defects across <!--n:checks-planted-->31<!--/n--> of the <!--n:checks-->32<!--/n--> checks. At the tag, every one was caught, all <!--n:results.fixtures.mac.findings-->57<!--/n--> findings were true positives and the clean twins reported <!--n:results.fixtures.mac.twinFindings-->0<!--/n-->, on the Mac and on GitHub's Linux runner with Firefox running. CI fails on any miss, on every push and pull request. A full mutation run caught <!--n:results.mutation.full.caught-->2,400<!--/n--> of <!--n:results.mutation.full.mutants-->2,400<!--/n--> seeded defects. The fixtures were written alongside the checks, so they show that the checks work as designed, not how much they find on a site of yours. [docs/evidence.md](docs/evidence.md) has every measurement, its command and its date, and what CI checks.
 
 ### Known limits
 
