@@ -1,5 +1,7 @@
 # ITTEN
 
+ITTEN checks software written by coding agents.
+
 ITTEN is a detail discipline and an inspector. A project brings its own brief and inspiration. ITTEN turns the inspiration into measurements, holds the build to a closed system derived from them, and checks the rendered page up close: spacing and type off the scale, edges that nearly meet, unequal gaps, non-concentric corners, fonts that silently fall back, text that is unreadable against what is actually behind it, targets that are too small, and content that overflows, clips or overlaps at some width.
 
 ITTEN ships no palette, typeface, curve, background or template, and nothing in it applies a value on its own.
