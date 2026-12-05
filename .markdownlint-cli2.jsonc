@@ -8,5 +8,5 @@
     "MD013": false,
     "MD060": false
   },
-  "globs": ["README.md", "docs/evidence.md", "docs/explanation/*.md", "docs/reference/*.md"]
+  "globs": ["README.md", "docs/tutorial.md", "docs/evidence.md", "docs/explanation/*.md", "docs/reference/*.md"]
 }

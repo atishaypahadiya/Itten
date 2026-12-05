@@ -21,7 +21,7 @@ Quick mode's findings by check: `spacing-unit` <!--n:results.todomvc.quick.byChe
 
 ## The fixtures
 
-The test print plants one or more defects for <!--n:checks-planted-->31<!--/n--> of the <!--n:checks-->32<!--/n--> checks; `timed-out` has its own fixture, `fixtures/hang.html`. Of the <!--n:defects-->49<!--/n--> planted defects, <!--n:defects-system-->47<!--/n--> are judged against the system file and <!--n:defects-distinct-->2<!--/n--> without one.
+The test print plants one or more defects for <!--n:checks-planted-->31<!--/n--> of the <!--n:checks-->32<!--/n--> checks; `timed-out` has its own fixture, `fixtures/hang.html`. Of the <!--n:defects-->49<!--/n--> planted defects, <!--n:defects-system-->47<!--/n--> are judged against the system file and <!--n:defects-distinct-->2<!--/n--> without one. The fixtures were written alongside the checks, so they show that the checks work as designed, not how much they find on a site of yours.
 
 | Measure | Result | Source | When and where | Does CI check it? |
 |---|---|---|---|---|

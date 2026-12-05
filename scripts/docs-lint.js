@@ -4,7 +4,8 @@
 //
 // 1. markdownlint-cli2, with .markdownlint-cli2.jsonc, on the README and docs/.
 // 2. Vale, with .vale.ini and the style in .vale/styles/Itten/, on the
-//    hand-written pages: README.md, docs/evidence.md, docs/explanation/. Where
+//    hand-written pages: README.md, docs/tutorial.md, docs/evidence.md and
+//    docs/explanation/. Where
 //    the local .itten-private-terms exists, its patterns are written first to
 //    .vale/styles/Itten/PrivateTerms.yml (ignored by git), so the names the
 //    public style does not carry are checked too; without it that rule is
@@ -30,7 +31,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = join(ROOT, 'scripts/docs');
 const BIN = join(TOOLS, 'bin');
 const PINNED = { vale: 'vale version 3.26.0', lychee: 'lychee 0.24.2' };
-const HAND = ['README.md', 'docs/evidence.md', ...readdirSync(join(ROOT, 'docs/explanation')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/explanation/${n}`)];
+const HAND = ['README.md', 'docs/tutorial.md', 'docs/evidence.md', ...readdirSync(join(ROOT, 'docs/explanation')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/explanation/${n}`)];
 const ALL = [...HAND, ...readdirSync(join(ROOT, 'docs/reference')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/reference/${n}`)];
 const failed = [];
 const run = (name, cmd, args, opts = {}) => {

@@ -3,7 +3,8 @@
 //
 //   node scripts/readme-numbers.js [file.md ...] [--list]
 //
-// Without files it reads README.md, docs/evidence.md and docs/explanation/*.md.
+// Without files it reads README.md, docs/tutorial.md, docs/evidence.md and
+// docs/explanation/*.md.
 //
 // A checked number is written <!--n:key-->value<!--/n-->. Every key must
 // have a source, and the value must be what the source gives; a comma between
@@ -32,7 +33,7 @@ if (unknown.length) {
   process.exit(64);
 }
 const named = args.filter((a) => !a.startsWith('--'));
-const FILES = named.length ? named : ['README.md', 'docs/evidence.md', ...readdirSync(join(ROOT, 'docs/explanation')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/explanation/${n}`)];
+const FILES = named.length ? named : ['README.md', 'docs/tutorial.md', 'docs/evidence.md', ...readdirSync(join(ROOT, 'docs/explanation')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/explanation/${n}`)];
 const LIST = args.includes('--list');
 
 const json = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
