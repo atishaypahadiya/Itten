@@ -2,7 +2,7 @@
   "name": "itten",
   "version": "0.5.0",
   "private": true,
-  "description": "A detail discipline and inspector: a protocol for reading a project's inspiration as measurements, and a tool that checks the rendered page up close.",
+  "description": "A design linter for rendered web pages. Every page, held to your design system.",
   "type": "module",
   "scripts": {
     "check": "node scripts/check.js",

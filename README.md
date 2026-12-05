@@ -1,19 +1,19 @@
 # Itten
 
-Design review for every page you ship.
+Design verification for every page you ship.
 
-Itten loads your pages in real browsers and measures them against your design system. Spacing, type, contrast and layout, checked at every width.
+Itten loads your pages in real browsers and measures them against your design system: spacing, type, contrast and layout.
 
 <!-- blocks: repeated -->
 ```sh
 node itten/inspector/inspect.js http://127.0.0.1:4173/
 ```
 
-**Measure.** See every page as your users do. Each one renders in Chromium and WebKit, at every width.
+**Measure.** See every page as your users do. Each one renders in Chromium and WebKit, on both sides of every breakpoint.
 
-**Compare.** Hold every page to your system. Each finding names the rule, the place and the value it should have.
+**Compare.** Hold every page to your system. Each finding names the rule, the place and the measurement.
 
-**Fix.** Ship with confidence. Every finding comes with its fix, ready for review.
+**Fix.** Ship with confidence. Itten writes the mechanical fixes and checks each one again.
 
 ## Get started
 
@@ -54,7 +54,7 @@ The [tutorial](docs/tutorial.md) takes each step slowly and adds the fast tier f
 
 ## Part of a set
 
-Three reviewers for every web app. Itten reviews the design. Kerckhoffs reviews the security. [Erlang](https://github.com/atishaypahadiya/Erlang) reviews the load. Run one, or run all three. One format. One step in CI.
+Three verifiers for your web app. Itten verifies the design. Kerckhoffs verifies the security. [Erlang](https://github.com/atishaypahadiya/Erlang) verifies the load. Run one, or run all three. One format. One step in CI.
 
 ## Documentation
 
