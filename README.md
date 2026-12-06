@@ -50,7 +50,7 @@ The [tutorial](docs/tutorial.md) takes each step slowly and adds the fast tier f
 
 ![Two findings from an Itten report: white text measured at 1.22:1 against the image behind it, and a web font that failed to load, each with a zoomed crop of the page.](docs/hero.png)
 
-*Two of the <!--n:results.testPrint.hero.findings-->55<!--/n--> findings in one report on Itten's own test print, from the `v0.5.0` tag on <!--n:results.testPrint.hero.date-->HERO_DATE<!--/n--> (UTC), macOS <!--n:results.testPrint.hero.macos-->27.3<!--/n-->: <!--n:results.testPrint.hero.error-->12<!--/n--> errors, <!--n:results.testPrint.hero.warning-->40<!--/n--> warnings and <!--n:results.testPrint.hero.info-->3<!--/n--> info in <!--n:results.testPrint.hero.seconds-->HERO_S<!--/n--> s. The machine was quiet for the run: every virtual machine stopped, the timing lock free and the load average below half the CPU count.*
+*Two of the <!--n:results.testPrint.hero.findings-->55<!--/n--> findings in one report on Itten's own test print, from the `v0.5.0` tag on <!--n:results.testPrint.hero.date-->2026-12-06<!--/n--> (UTC), macOS <!--n:results.testPrint.hero.macos-->27.3<!--/n-->: <!--n:results.testPrint.hero.error-->12<!--/n--> errors, <!--n:results.testPrint.hero.warning-->40<!--/n--> warnings and <!--n:results.testPrint.hero.info-->3<!--/n--> info in <!--n:results.testPrint.hero.seconds-->150.2<!--/n--> s. The machine was quiet for the run: every virtual machine stopped, the timing lock free and the load average below half the CPU count.*
 
 ## Part of a set
 
