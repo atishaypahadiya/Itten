@@ -1,0 +1,9 @@
+# The tool's name in title case in prose. File names, flags and commands in
+# code keep their own case: `ITTEN.md`, `itten fix`, `ITTEN_TIMINGS`.
+extends: substitution
+message: "Write the name as '%s', not '%s'."
+level: error
+ignorecase: false
+swap:
+  '\bITTEN\b': Itten
+  '\bitten\b': Itten
