@@ -54,7 +54,7 @@ The [tutorial](docs/tutorial.md) takes each step slowly and adds the fast tier f
 
 ## Part of a set
 
-Three verifiers for your web app. Itten verifies the design. Kerckhoffs verifies the security. [Erlang](https://github.com/atishaypahadiya/Erlang) verifies the load. Run one, or run all three. One format. One step in CI.
+Three verifiers for your web app. Itten verifies the design. [Kerckhoffs](https://github.com/atishaypahadiya/Kerckhoffs) verifies the security. [Erlang](https://github.com/atishaypahadiya/Erlang) verifies the load. Run one, or run all three. One format. One step in CI.
 
 ## Documentation
 
