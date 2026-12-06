@@ -2,7 +2,7 @@
 
 Design verification for every page you ship.
 
-Itten loads your pages in real browsers and measures them against your design system: spacing, type, contrast and layout.
+Itten checks the pages coding agents write. It loads them in real browsers and measures them against your design system: spacing, type, contrast and layout.
 
 <!-- blocks: repeated -->
 ```sh
