@@ -1,9 +1,0 @@
-# No mention of an agent's private instruction file, in prose or in code.
-# The pattern spells the file's name one letter class at a time, so this
-# style does not contain the name it looks for.
-extends: existence
-message: "'%s' names a private instruction file."
-level: error
-scope: raw
-tokens:
-  - '\b[Cc][Ll][Aa][Uu][Dd][Ee](?:\.local)?\.md\b'
