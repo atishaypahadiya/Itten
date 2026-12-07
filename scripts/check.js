@@ -3,7 +3,8 @@
 //
 // Fails when:
 // - a tracked or about-to-be-committed file, or a commit message, claims it
-//   was made by an automated tool, or a private file is tracked (patterns
+//   was made by an automated tool or names a banned subject, even split up
+//   with regular-expression syntax, or a private file is tracked (patterns
 //   from the local .itten-private-terms; skipped, with a warning, without it);
 // - the system schema, the fixtures' system file or the example in
 //   protocol/02-system.md does not validate, or the validator accepts a
@@ -74,6 +75,7 @@ import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate, register } from './lib/schema.js';
+import { namesSubject } from './lib/private-terms.js';
 import { readArgs } from '../inspector/usage.js';
 // Before anything runs: an argument this command does not know ends it with exit 64.
 readArgs(process.argv.slice(2), { name: 'check.js', usage: 'node scripts/check.js [--full]', flags: { full: 'flag' } });
@@ -97,9 +99,12 @@ let findingLine = null;
 // without case; "private <path>" lines name paths never to track. Lines
 // starting "subject " are subject-matter bans (a product's name), which a
 // repository may allow in a committed .private-terms-allow (patterns only):
-// text an allowed pattern matches is taken out before they are tested. The
-// authorship patterns are never allowed. Without the file the check is
-// skipped, with a warning.
+// text an allowed pattern matches is taken out before they are tested. They
+// are tested on each line as written and as read back by unsplit(), so a name
+// split up with brackets, groups or escapes still fails; the authorship
+// patterns are tested as written, since read back the check's own rules would
+// match them. The authorship patterns are never allowed. Without the file the
+// check is skipped, with a warning.
 const TERMS_FILE = join(ROOT, '.itten-private-terms');
 let BANNED = [];
 let SUBJECT = [];
@@ -130,7 +135,7 @@ if (existsSync(TERMS_FILE)) {
     : 'Hygiene check skipped: .itten-private-terms is missing; run scripts/setup.sh to link it to the shared list.');
 }
 const claims = (text) => BANNED.some((re) => re.test(text));
-const names = (text) => SUBJECT.some((re) => re.test(ALLOWED.reduce((t, a) => t.replace(a, ''), text)));
+const names = namesSubject(SUBJECT, ALLOWED);
 if (!ere('^[[:space:][:punct:]]*made by').test(' - made by') || ere('^[[:space:]]*made by').test('x made by')) fail('Hygiene', 'POSIX classes in the patterns are not read as grep -E reads them');
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
