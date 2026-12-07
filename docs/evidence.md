@@ -86,7 +86,7 @@ CI does not repeat this comparison; the `Compare versions` workflow runs it when
 | Skill | CI; the local check | `skills/itten/` differs from the repository's protocol, inspector, schemas or lockfile, or a copy of it does not run on its own. |
 | Workflow | CI; the local check | The self-test gains a path or branch filter, so that a required check could fail to report. |
 | Documentation | CI, every push and pull request; `npm test` | A number marked here or in the README no longer matches its source, `docs/reference/` differs from what the code gives, a command in the README fails, a link is dead, Markdown or prose rules fail, or a page does not render. |
-| Hygiene | The local check | A file or commit message claims authorship by an automated tool, or a private file is tracked. |
+| Hygiene | The local check; how a split name is read back also in CI and `npm test` | A file or commit message claims authorship by an automated tool or names a banned subject, even one split up with regular-expression syntax, or a private file is tracked. |
 | Schemas | The local check | A system file, an overrides file, a report or a finding does not validate, or the validator accepts a broken one. |
 | Parity | The local check | The fixtures differ in any finding between one worker and six, or a timed phase ran beside anything else. |
 | Fast tier | The local check | It misses a planted layout or line defect, reports anything else, or takes 30 s or more. |
@@ -97,4 +97,4 @@ CI does not repeat this comparison; the `Compare versions` workflow runs it when
 | Exit codes | The local check | A command runs on a flag it does not know, or an exit code is not the shared one for its report. |
 | Mutation sample | The local check | A mutant of the sample is missed, the clean page reports something, or a mutant that changes nothing counts as caught. |
 
-The local check is `npm run check`. It has more parts than this table; the head of `scripts/check.js` lists them all. There are <!--n:test-scripts-->27<!--/n--> test scripts in `scripts/`.
+The local check is `npm run check`. It has more parts than this table; the head of `scripts/check.js` lists them all. There are <!--n:test-scripts-->28<!--/n--> test scripts in `scripts/`.
