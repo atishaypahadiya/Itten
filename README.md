@@ -2,6 +2,8 @@
 
 Design verification for every page you ship.
 
+Part of [Trimates](https://atishaypahadiya.github.io/Trimates/#itten), three verifiers for your web app.
+
 Itten checks the pages coding agents write. It loads them in real browsers and measures them against your design system: spacing, type, contrast and layout.
 
 <!-- blocks: repeated -->
