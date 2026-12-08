@@ -3,16 +3,21 @@
 //   node scripts/docs-lint.js
 //
 // 1. markdownlint-cli2, with .markdownlint-cli2.jsonc, on the README and docs/.
-// 2. Vale, with .vale.ini and the style in .vale/styles/Itten/, on the
-//    hand-written pages: README.md, docs/tutorial.md, docs/evidence.md and
-//    docs/explanation/. Where
+// 2. Vale, with .vale.ini and the style in .vale/styles/Itten/, on every
+//    tracked prose file (the full-sentences rule on the hand-written pages
+//    only): README.md, ROADMAP.md, CHANGELOG.md, ITTEN.md, docs/
+//    (but docs/reference/), reference/, protocol/, library/, research/,
+//    patterns/ and skills/itten/SKILL.md. research/telemetry.md is left out:
+//    scripts/telemetry.js writes it, as scripts/reference.js writes
+//    docs/reference/. Where
 //    the local .itten-private-terms exists, its patterns are written first to
 //    .vale/styles/Itten/PrivateTerms.yml (ignored by git), so the names the
 //    public style does not carry are checked too; without it that rule is
 //    skipped with a warning, as the check's hygiene gate is. Before the pages,
 //    a sample of every term is linted on stdin, and a term the rule misses
 //    fails the run (scripts/lib/private-terms.js).
-// 3. lychee on every link and #fragment in those pages. GITHUB_TOKEN, when
+// 3. lychee on every link and #fragment in the hand-written pages: README.md,
+//    docs/tutorial.md, docs/evidence.md and docs/explanation/. GITHUB_TOKEN, when
 //    set, is passed to it for github.com.
 // 4. Each page rendered by GitHub's Markdown API (gh api /markdown, as the
 //    repository's README is), and every mermaid block parsed by mermaid in
@@ -35,6 +40,8 @@ const TOOLS = join(ROOT, 'scripts/docs');
 const BIN = join(TOOLS, 'bin');
 const PINNED = { vale: 'vale version 3.26.0', lychee: 'lychee 0.24.2' };
 const HAND = ['README.md', 'docs/tutorial.md', 'docs/evidence.md', ...readdirSync(join(ROOT, 'docs/explanation')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/explanation/${n}`)];
+const PROSE = spawnSync('git', ['ls-files', '-z', '--', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'ITTEN.md', 'docs/*.md', 'reference/*.md', 'protocol/*.md', 'library/*.md', 'research/*.md', 'patterns/*.md', 'skills/itten/SKILL.md'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\0').filter((f) => f && !f.startsWith('docs/reference/') && f !== 'research/telemetry.md');
+if (!PROSE.includes('README.md')) { console.error('docs-lint.js: git ls-files did not list the prose files'); process.exit(1); }
 const ALL = [...HAND, ...readdirSync(join(ROOT, 'docs/reference')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/reference/${n}`)];
 const failed = [];
 const run = (name, cmd, args, opts = {}) => {
@@ -70,7 +77,17 @@ if (existsSync(TERMS)) {
     if (missed.length) { failed.push('vale private terms'); console.error(`vale private terms: failed\n${missed.join('\n')}`); } else console.log(`vale private terms: passed. The rule catches a sample of each of the ${list.terms.length} terms.`);
   }
 } else console.warn('vale: .itten-private-terms is missing, so the private terms rule is skipped; the public rules run.');
-if (vale) run('vale', vale, ['--config', VALE_CONFIG, '--no-wrap', ...HAND]);
+// The full-sentences rule holds the hand-written pages only; the reference corpus, the protocol and the library
+// use lists and table-like lines that it would flag, so the rest of the prose gets every other rule.
+const OTHERS = '--filter=.Name != "Itten.Sentences"';
+const REST = PROSE.filter((f) => !HAND.includes(f) && f !== 'skills/itten/SKILL.md');
+// Vale reads front matter as prose, and the skill's `name: itten` is an identifier, so its body goes on stdin.
+const SKILL_BODY = readFileSync(join(ROOT, 'skills/itten/SKILL.md'), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '');
+if (vale) {
+  run('vale', vale, ['--config', VALE_CONFIG, '--no-wrap', ...HAND]);
+  run('vale, the rest of the prose', vale, ['--config', VALE_CONFIG, '--no-wrap', OTHERS, ...REST]);
+  run('vale, skills/itten/SKILL.md', vale, ['--config', VALE_CONFIG, '--no-wrap', OTHERS, '--ext=.md'], { input: SKILL_BODY });
+}
 rmSync(PRIVATE_RULE, { force: true });
 
 // 3. lychee
