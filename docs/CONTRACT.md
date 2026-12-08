@@ -1,6 +1,6 @@
 # Contract
 
-What the ITTEN inspector needs, what it does while it runs, and what it leaves behind. This describes ITTEN 0.5.0. Where the roadmap changes something, the change is noted.
+What the Itten inspector needs, what it does while it runs, and what it leaves behind. This describes Itten 0.5.0. Where the roadmap changes something, the change is noted.
 
 ## Invocation
 
@@ -34,17 +34,17 @@ Node 20 or later. Playwright is the only dependency.
 | `--watchdog <minutes>` | 10 | Minutes without progress before the run stops; 0 for never. |
 | `--baseline <file>`, `--write-baseline [file]`, `--page <key>` | | Compare with accepted findings, or record them (`itten-baseline.json` in the working directory by default). |
 | `--shard <i/n>`, `--merge <dir,dir,...>` | | Split one page's jobs across machines, then combine them. |
-| `--version` | | Prints `itten <version> <commit SHA>` and exits 0, running nothing else. Adds `(with uncommitted changes)` when a tracked file differs from the commit; prints `commit unknown` for a copy of ITTEN that is not its own git checkout, except the Agent Skill installed with `gh skill install`, which prints the ref it was installed at and the repository. |
+| `--version` | | Prints `itten <version> <commit SHA>` and exits 0, running nothing else. Adds `(with uncommitted changes)` when a tracked file differs from the commit; prints `commit unknown` for a copy of Itten that is not its own git checkout, except the Agent Skill installed with `gh skill install`, which prints the ref it was installed at and the repository. |
 
 Put the URL first. A flag takes the next argument as its value unless that argument starts with `--`. An unknown flag exits 64 and runs nothing, as does a flag without its value.
 
 ## Inputs
 
-- **URL.** Required: an `http` or `https` URL of a page that is already being served. ITTEN does not build a site or start a server. Every width of every pass is a fresh load, waiting for the `load` event, with a 60 s timeout per load.
+- **URL.** Required: an `http` or `https` URL of a page that is already being served. Itten does not build a site or start a server. Every width of every pass is a fresh load, waiting for the `load` event, with a 60 s timeout per load.
 - **Files.** `--system` and `--baseline` are read if given; both are optional.
-- **Logins.** None, and none can be given. ITTEN sends no cookies, headers, credentials or stored session, so a page behind a login can be inspected only at a URL that serves it without one.
-- **Seed or data size.** None. ITTEN uses no randomness and takes no seed. It also does not seed or freeze the page's own randomness or clock: a page that changes from load to load is measured as it comes.
-- **Environment.** `ITTEN_TIMINGS` sets the path of the timings file (below). ITTEN reads nothing else from the environment; Playwright reads its own variables, such as `PLAYWRIGHT_BROWSERS_PATH`.
+- **Logins.** None, and none can be given. Itten sends no cookies, headers, credentials or stored session, so a page behind a login can be inspected only at a URL that serves it without one.
+- **Seed or data size.** None. Itten uses no randomness and takes no seed. It also does not seed or freeze the page's own randomness or clock: a page that changes from load to load is measured as it comes.
+- **Environment.** `ITTEN_TIMINGS` sets the path of the timings file (below). Itten reads nothing else from the environment; Playwright reads its own variables, such as `PLAYWRIGHT_BROWSERS_PATH`.
 
 ## Outputs
 
@@ -52,7 +52,7 @@ In the `--out` directory:
 
 - `report.json`: a `report/1` (`schema/report.schema.json`).
   - `status` is `complete` (every check ran), `partial` (a step timed out, or `--wait-for` never matched; `reason` names it) or `refused` (nothing was judged; `reason` gives the error, and `findings` is empty).
-  - `findings` is an array of `finding/1` (`schema/finding.schema.json`). Each has `check`, `severity` (`error`, `warning` or `info`), `fingerprint`, `message`, `floor` (`accessibility` or `null`), `detection`, `rules` (IDs in `reference/`), `measured` (the fields that vary between runs) and `where.elements` (selector, label, text, and box in CSS px). ITTEN's own fields are under `itten` (`schema/finding-itten.schema.json`): id, count, widths and modes seen, title, rule, and crops.
+  - `findings` is an array of `finding/1` (`schema/finding.schema.json`). Each has `check`, `severity` (`error`, `warning` or `info`), `fingerprint`, `message`, `floor` (`accessibility` or `null`), `detection`, `rules` (IDs in `reference/`), `measured` (the fields that vary between runs) and `where.elements` (selector, label, text, and box in CSS px). Itten's own fields are under `itten` (`schema/finding-itten.schema.json`): id, count, widths and modes seen, title, rule, and crops.
   - Until a run writes its report, `report.json` says `refused`. So a run that crashes, is killed or is stopped by the watchdog never leaves an earlier run's report behind to be read as its own.
 - `report.html`: the same report, for reading. It loads nothing remote.
 - `crops/<finding id>-<n>.png`: zoomed crops of the findings, at most 400 per run.
@@ -60,13 +60,13 @@ In the `--out` directory:
 
 Progress and a summary go to stdout, errors to stderr.
 
-A second-opinion engine that is not installed, fails to launch, or fails partway through is recorded in `engines.notRun` with the reason, and does not make the run `partial`. Check `engines.notRun` as well as `status`. `engines.browsers` lists the engines that ran, with their versions. ITTEN's own check ends on a line that names both (`Passed (engines run: chromium, webkit; not run: firefox, not installed (npx playwright install firefox))`), and `scripts/fixture-test.js --need webkit,firefox` fails when a named engine did not run.
+A second-opinion engine that is not installed, fails to launch, or fails partway through is recorded in `engines.notRun` with the reason, and does not make the run `partial`. Check `engines.notRun` as well as `status`. `engines.browsers` lists the engines that ran, with their versions. Itten's own check ends on a line that names both (`Passed (engines run: chromium, webkit; not run: firefox, not installed (npx playwright install firefox))`), and `scripts/fixture-test.js --need webkit,firefox` fails when a named engine did not run.
 
-**Known limit: where each engine has been run.** Where each engine has been run (21 November 2026): Chromium and WebKit on macOS 27.2 and on Linux (`ubuntu-24.04`, GitHub's runners); Firefox on Linux only, and only in ITTEN's own self-test, where the fixtures are inspected with WebKit and Firefox on every push. Playwright's Firefox 159 does not start on macOS 27.2 ("Could not find profile folder"), and no run of ITTEN's Firefox pass on a Mac, or on a project's own pages, is on record. The action asks for WebKit only (`ITTEN.md`).
+**Known limit: where each engine has been run.** Where each engine has been run (21 November 2026): Chromium and WebKit on macOS 27.2 and on Linux (`ubuntu-24.04`, GitHub's runners); Firefox on Linux only, and only in Itten's own self-test, where the fixtures are inspected with WebKit and Firefox on every push. Playwright's Firefox 159 does not start on macOS 27.2 ("Could not find profile folder"), and no run of Itten's Firefox pass on a Mac, or on a project's own pages, is on record. The action asks for WebKit only (`ITTEN.md`).
 
 ## Exit codes
 
-Every ITTEN command uses these, shared with KERCKHOFFS and ERLANG (`inspector/usage.js`):
+Every Itten command uses these, shared with Kerckhoffs and Erlang (`inspector/usage.js`):
 
 | Code | Meaning |
 |---|---|
@@ -89,13 +89,13 @@ Read `status` in `report.json` as well as the exit code: 1 says a finding fails,
 
 ## Network
 
-- ITTEN's own code makes no requests: no telemetry, no update check, no remote fonts or scripts in `report.html`.
+- Itten's own code makes no requests: no telemetry, no update check, no remote fonts or scripts in `report.html`.
 - The browsers load the URL and everything the page requests, third parties included (scripts from a CDN, web fonts, analytics). They do this on every load: each width of each pass in Chromium, then again in each second-opinion engine. Anything the page sends on load is sent on every one of them.
 - Setup only: `npm ci` reads the npm registry, and `npx playwright install` downloads the browsers from Playwright's servers.
 
 ## Writes outside the working directory
 
-- **`<itten>/dist/timings.json`.** Job durations by page, used to estimate later runs. It is written at the end of every run that finishes, inside ITTEN's own checkout, so it lands outside the working directory whenever ITTEN is a submodule or elsewhere. `ITTEN_TIMINGS=<path>` moves it.
+- **`<itten>/dist/timings.json`.** Job durations by page, used to estimate later runs. It is written at the end of every run that finishes, inside Itten's own checkout, so it lands outside the working directory whenever Itten is a submodule or elsewhere. `ITTEN_TIMINGS=<path>` moves it.
 - **Browser profiles.** Playwright's temporary profiles go in the operating system's temporary directory and are removed when the browsers close. A run that is killed can leave them behind.
 - **Paths given to flags.** `--out` and `--write-baseline` are used as given, absolute paths included.
 - **Setup only.** Playwright's browser cache: `~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux.
@@ -116,7 +116,7 @@ Inside `--out`, `crops/` is deleted and created again at the start of every run,
 
 ## Fingerprints
 
-Two runs are compared by fingerprint, so a fingerprint is the same for the same finding in every run. It names the check and where the finding is, joined by `|`: **never a value measured at run time; declared values may appear.** A motion's duration and easing, a font's family and a radius are declared: they are the same at every width and in every run, and they say which declaration is meant. The rule is shared with KERCKHOFFS and ERLANG.
+Two runs are compared by fingerprint, so a fingerprint is the same for the same finding in every run. It names the check and where the finding is, joined by `|`: **never a value measured at run time; declared values may appear.** A motion's duration and easing, a font's family and a radius are declared: they are the same at every width and in every run, and they say which declaration is meant. The rule is shared with Kerckhoffs and Erlang.
 
 The version is `fp/2` (`sweep.fingerprints` in the report, `fingerprints` in a baseline entry; `inspector/fingerprint.js`). Under `fp/1`, before 0.5, a scale finding held what the sweep measured: its kind and value (`type-scale|fixed|18`) or its value at each width (`spacing-scale|fluid|16,38.4,48,48`), so another set of widths gave the same finding another fingerprint. Under `fp/2` a scale finding (`spacing-scale`, the sizes and line heights of `type-scale`, `spacing-unit`) is
 
@@ -140,7 +140,7 @@ A group's elements are part of what it is: when one more element takes an off-sc
 
 ## Fixtures
 
-A fixture is a page with planted defects, a clean twin with each one fixed, and a list of rows (`fixtures/defects.json`, `fixtures/expected.json`). The rule is shared with KERCKHOFFS and ERLANG:
+A fixture is a page with planted defects, a clean twin with each one fixed, and a list of rows (`fixtures/defects.json`, `fixtures/expected.json`). The rule is shared with Kerckhoffs and Erlang:
 
 - A **defect** row is a finding the page must have and its twin must not. Recall is defects caught over defects planted; precision is true positives over all findings.
 - An **expected** row is a finding both pages have. It must be reported on the page and on its twin, as info; it counts as neither a catch nor a false positive. On one page only, or as a warning or an error, it fails the test.
@@ -150,9 +150,9 @@ A fixture is a page with planted defects, a clean twin with each one fixed, and 
 
 ## Continuous integration
 
-The rule shared with KERCKHOFFS and ERLANG: a specialist's own tests run at least on every non-Markdown change, that is on every push to `main` and every pull request that changes anything but Markdown, and on any pushed `v*` tag.
+The rule shared with Kerckhoffs and Erlang: a specialist's own tests run at least on every non-Markdown change, that is on every push to `main` and every pull request that changes anything but Markdown, and on any pushed `v*` tag.
 
-ITTEN runs its self-test on every push and every pull request, with no path filter. `main` requires the `checks` and `fixtures` jobs, and a required check must report on every commit: a workflow filtered out by `paths-ignore` reports nothing, so a Markdown-only pull request could never merge. `scripts/ci-test.js` fails if a filter is added.
+Itten runs its self-test on every push and every pull request, with no path filter. `main` requires the `checks` and `fixtures` jobs, and a required check must report on every commit: a workflow filtered out by `paths-ignore` reports nothing, so a Markdown-only pull request could never merge. `scripts/ci-test.js` fails if a filter is added.
 
 **Known limits: what has never run on GitHub.** Two paths are tested only inside this repository. A pull request from a fork gets the job summary and no comment, since its token cannot write one: `scripts/action-test.js` runs the report step against a stand-in API with a fork's event, but no real fork has opened a pull request against a project that uses the action. The monthly override telemetry (`.github/workflows/telemetry.yml`, the first of each month): `scripts/telemetry-test.js` checks that it is scheduled once a month, asks for `contents: read` and `issues: write` only, and runs its two steps as written, the first on local test repositories and the second with a stand-in `gh` (an issue opened, edited, or neither). That GitHub starts the schedule, and the issue as GitHub stores it, are untested until the first scheduled run.
 
@@ -186,13 +186,13 @@ Behind text on a page that keeps drawing (a canvas or WebGL scene, a video, an a
 
 ## Timing findings
 
-The rule is shared with KERCKHOFFS and ERLANG, in three parts.
+The rule is shared with Kerckhoffs and Erlang, in three parts.
 
 **Counts are not timed.** Where a verdict can be judged on a count, it is, and the rule below does not apply to it. A script's flashes after load (`flash`, fingerprints ending `|script`) are counted on a controlled clock: in a browser context of its own, timers, `Date` and `performance.now()` follow DevTools virtual time ([`Emulation.setVirtualTimePolicy`](https://chromedevtools.github.io/devtools-protocol/tot/Emulation/#method-setVirtualTimePolicy)), granted one frame (1000/60 ms) at a time, and `requestAnimationFrame` callbacks are held and run once per granted frame. The page gets up to 10 s of page time to load, then 5 s (300 frames) are counted. The finding carries `counted`: `seconds`, `frames`, and `changes`, the most colour changes in any one second. It is the same on any machine and in every run, and it is an error on a loaded machine too. The motion checks that read declared values (`motion-timing`, `motion-layout`, `reduced-motion`, a CSS animation's `flash`) were never timed.
 
 Virtual time alone was not enough: it puts timers and both clocks on the controlled clock, but animation frames kept arriving on the real one (0 to 3 a second, and differently in each run), so the frames are stepped by hand. It also cannot be switched off again on a page (the `advance` policy lets page time run away, 79,000 s in one second of real time in the test), and CSS animations keep running while it is paused. So it is used only in that context of its own, and frozen captures keep the frame clock. Measured against it, the wall clock gave the same counts on `fixtures/flash.html` in five runs each at no CPU throttle, 6× and 20× (`Emulation.setCPUThrottlingRate`), and on a variant doing fixed work every 25 ms: it was not seen to miscount. The count is on the controlled clock because that is exact by construction, not because the wall clock was caught out.
 
-**Absolute timed verdicts** are one measurement against a fixed limit. All of ITTEN's timed verdicts are of this kind: long animation frames (`frame-timing`), from the watch load `page-load|late`, `page-load|never-still` and `page-load|busy`, and a script's flashes that only a hover, a focus or a click starts, or that the controlled clock could not count (`motion.flashClock.counted` is then `false`, with the reason). They keep the environment gate, because steady load biases every measurement the same way and does not show as spread. A scroll handler doing a fixed amount of work measured 8, 8 and 8 ms a frame unthrottled; with the CPU throttled 20× it measured 143, 151 and 150 ms, a spread of 5%, with every frame long in all three measurements: three agreeing measurements of the load, not of the page. The gate:
+**Absolute timed verdicts** are one measurement against a fixed limit. All of Itten's timed verdicts are of this kind: long animation frames (`frame-timing`), from the watch load `page-load|late`, `page-load|never-still` and `page-load|busy`, and a script's flashes that only a hover, a focus or a click starts, or that the controlled clock could not count (`motion.flashClock.counted` is then `false`, with the reason). They keep the environment gate, because steady load biases every measurement the same way and does not show as spread. A scroll handler doing a fixed amount of work measured 8, 8 and 8 ms a frame unthrottled; with the CPU throttled 20× it measured 143, 151 and 150 ms, a spread of 5%, with every frame long in all three measurements: three agreeing measurements of the load, not of the page. The gate:
 
 - the 1-minute load average was below half the CPU count before the timed phase and after it;
 - the browser was not drawing in software (the WebGL renderer, read from `WEBGL_debug_renderer_info`, names SwiftShader, llvmpipe or softpipe).
@@ -207,7 +207,7 @@ The spread of the measurements, (max − min) / median, is recorded and gates no
 
 **Known limit.** The controlled clock counts for 5 s after load and touches nothing. Flashing that a script starts only on a hover, a focus or a click is therefore not counted there: the motion pass sees it on its own clock, as an absolute timed verdict under the gate above, so on a loaded machine or a software renderer it is `info`. Counting it would mean running the whole motion pass on the controlled clock; the wall-clock control above found no miscount, so this stays. The same holds when the count's own step runs out of its limit (a callback that waits on the clock, which is paused while the callback runs): the count ends, the motion pass reads the flashes, and one `flash` finding of severity `info` says so (fingerprint `flash|controlled-clock`, `itten.abandoned: { step, limit }`), naming the step and the clock that was used instead. The run stays `complete`: nothing was left unmeasured.
 
-**Relative timed verdicts** (two conditions compared in the same run, at least 5 repeats in alternating order) are the third part of the shared rule. ITTEN has none.
+**Relative timed verdicts** (two conditions compared in the same run, at least 5 repeats in alternating order) are the third part of the shared rule. Itten has none.
 
 A timing finding that is `info` under this rule never fails a run. In the `itten` extension it carries `timing`: `reliable: false`, `reason: "timing unreliable"`, `causes` (sentences: the renderer, the load, or "over its limit in 1 of 3 measurements"), `was` (the severity it would have had), `values` (what each measurement over the limit gave, in ms or a count), `tries` (how many measurements were made), `spread`, and `environment` (`cpus`, `load.before`, `load.after`, `renderer`). Its message ends with the causes. A timing finding that counts carries `timing` with `reliable: true`, its three values and their spread. The report's `environment.timing` gives the CPU count, the renderer, whether it is software, and the load before and after both timed phases; `notJudged` says how many findings were set aside.
 
@@ -215,22 +215,22 @@ Before this rule's revision (0.5, 20 November 2026) a finding also needed its th
 
 ## The timing lock
 
-While ITTEN times anything, it holds a lock file, so a tool that generates load on the same machine (ERLANG) can wait: load takes CPU from the browser being timed and skews the benchmark, the settle windows and frame timing. Format `itten-timing-lock/1`; the code is `inspector/lock.js`.
+While Itten times anything, it holds a lock file, so a tool that generates load on the same machine (Erlang) can wait: load takes CPU from the browser being timed and skews the benchmark, the settle windows and frame timing. Format `itten-timing-lock/1`; the code is `inspector/lock.js`.
 
-**Where.** One file per ITTEN process, `timing-<pid>.json`, in the first of:
+**Where.** One file per Itten process, `timing-<pid>.json`, in the first of:
 
 1. `$ITTEN_LOCK_DIR`
 2. `$XDG_STATE_HOME/itten/locks`
 3. `$HOME/.local/state/itten/locks`
 
-ITTEN makes the directory with mode 0700 and the file with mode 0600. The file is written to `timing-<pid>.json.tmp` and renamed, so a reader never sees half a file. Only names that match `timing-<digits>.json` are locks; a reader ignores everything else in the directory.
+Itten makes the directory with mode 0700 and the file with mode 0600. The file is written to `timing-<pid>.json.tmp` and renamed, so a reader never sees half a file. Only names that match `timing-<digits>.json` are locks; a reader ignores everything else in the directory.
 
 **Contents.** One JSON object with exactly these fields:
 
 | Field | Value |
 |---|---|
 | `format` | `"itten-timing-lock/1"` |
-| `pid` | The ITTEN process's id, a whole number; the same as in the file's name. |
+| `pid` | The Itten process's id, a whole number; the same as in the file's name. |
 | `phase` | `"benchmark"` (the CPU benchmark and the watch load, before the jobs) or `"motion"` (the motion and frame-timing pass, after them). |
 | `taken` | When the lock was taken, ISO 8601 in UTC with milliseconds. |
 | `expires` | When it lapses, in the same form: the phase's expected length from earlier runs plus 60 s, and never more than 15 minutes after `taken`. |
@@ -246,9 +246,9 @@ ITTEN makes the directory with mode 0700 and the file with mode 0600. The file i
 
 **What the other tool does.** While any lock in the directory is active it generates no load on this machine: it waits and reads again (once a second is enough; a phase lasts seconds to a few minutes), or stops and says which lock held it. It reads the directory again immediately before it starts generating load. A directory that does not exist holds no locks.
 
-**What ITTEN does with others' locks.** Each time it takes its lock, ITTEN deletes stale locks in the directory: a dead pid, or past expiry. It never deletes a live one or another live process's. A file it cannot read is deleted only when the pid in its name is dead or the file was last written more than 15 minutes ago. Two ITTEN runs on one machine each hold and remove only their own file. A lock that cannot be written (a read-only directory) never fails a run; the run goes on without one.
+**What Itten does with others' locks.** Each time it takes its lock, Itten deletes stale locks in the directory: a dead pid, or past expiry. It never deletes a live one or another live process's. A file it cannot read is deleted only when the pid in its name is dead or the file was last written more than 15 minutes ago. Two Itten runs on one machine each hold and remove only their own file. A lock that cannot be written (a read-only directory) never fails a run; the run goes on without one.
 
-ITTEN does not wait for anything: the lock says when ITTEN is timing, and it is for the load generator to keep off. The inspector's `lock: false` option (tests only) runs without it.
+Itten does not wait for anything: the lock says when Itten is timing, and it is for the load generator to keep off. The inspector's `lock: false` option (tests only) runs without it.
 
 ## Fixes
 
@@ -279,7 +279,7 @@ An edit is one of:
 | `{ "create": file, "content" }` | Makes a file that must not exist. |
 | `{ "remove": file }` | Deletes a file. |
 
-**The edit-unit rule, shared with KERCKHOFFS and ERLANG.**
+**The edit-unit rule, shared with Kerckhoffs and Erlang.**
 
 - `file` is relative to the root (`--root`), with `/` between its parts. A path that is absolute, that leaves the root (`..`), or that reaches outside it through a symbolic link is refused.
 - A path into git's own folder (a part named `.git`, in any case, or reached through a symbolic link) is refused: its configuration names commands git runs, and no diff shows a change there.

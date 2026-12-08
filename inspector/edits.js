@@ -15,7 +15,7 @@
 // absolute, leaves the root, or reaches outside it through a symbolic link
 // is refused, and so is a path into git's own folder (.git): its config can
 // name commands git runs, and no diff shows a change there. (The edit-unit
-// rule, shared with KERCKHOFFS and ERLANG.)
+// rule, shared with Kerckhoffs and Erlang.)
 //
 // apply() writes a set of edits all or none: edits that overlap, point past
 // the end of a line or the file, or create a file that exists are refused

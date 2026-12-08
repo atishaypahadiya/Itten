@@ -51,7 +51,7 @@ Record named durations and easings, and what movement becomes under Reduce Motio
 
 ## Example
 
-A system for a hypothetical project. The values are illustrative and come from a hypothetical teardown; they are not ITTEN defaults.
+A system for a hypothetical project. The values are illustrative and come from a hypothetical teardown; they are not Itten defaults.
 
 ```json
 {
@@ -97,7 +97,7 @@ A system for a hypothetical project. The values are illustrative and come from a
 node itten/inspector/inspect.js --validate itten.system.json
 ```
 
-This checks the file against the schema, including one ITTEN-specific rule: spacing and radius scales must ascend without repeats. The inspector also validates the file whenever it is passed with `--system`, and stops if it is invalid.
+This checks the file against the schema, including one Itten-specific rule: spacing and radius scales must ascend without repeats. The inspector also validates the file whenever it is passed with `--system`, and stops if it is invalid.
 
 ## Changing the system
 

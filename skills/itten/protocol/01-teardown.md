@@ -143,7 +143,7 @@ Write the teardown to `docs/teardown.md` in the project.
 ```markdown
 # Teardown: <project>
 
-ITTEN version: <commit or tag>
+Itten version: <commit or tag>
 Date: <yyyy-mm-dd>
 
 ## References
@@ -319,4 +319,4 @@ Accessed 15 November 2026.
 - WebAIM, contrast over images and gradients (test the area where contrast is lowest): https://webaim.org/articles/contrast/
 - Goethe's light values as used in Itten's contrast of extension (yellow 9, orange 8, red 6, violet 3, blue 4, green 6): https://people.csail.mit.edu/fredo/ArtAndScienceOfDepiction/ScottColorTalk/page31.html
 - Johannes Itten's seven colour contrasts: https://en.wikipedia.org/wiki/Johannes_Itten
-- ITTEN rules cited: LAY-06, LAY-09 (`reference/ui/01-layout-and-spacing.md`); TYP-01, TYP-04 (`reference/ui/02-typography.md`); COL-01, COL-03, COL-05 (`reference/ui/03-color-and-contrast.md`); SHP-01 (`reference/ui/04-shape-depth-materials.md`); INT-01 (`reference/ux/01-interaction-and-targets.md`).
+- Itten rules cited: LAY-06, LAY-09 (`reference/ui/01-layout-and-spacing.md`); TYP-01, TYP-04 (`reference/ui/02-typography.md`); COL-01, COL-03, COL-05 (`reference/ui/03-color-and-contrast.md`); SHP-01 (`reference/ui/04-shape-depth-materials.md`); INT-01 (`reference/ux/01-interaction-and-targets.md`).

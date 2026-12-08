@@ -1,5 +1,5 @@
 // The timing rule (docs/CONTRACT.md, "Timing findings"; inspector/timing.js).
-// ITTEN's timed verdicts are absolute (a measurement against a fixed limit),
+// Itten's timed verdicts are absolute (a measurement against a fixed limit),
 // so they keep the environment gate: the 1-minute load average below half
 // the CPU count before and after, and no software renderer. On a machine
 // that passes, the finding is measured 3 times: over its limit every time,

@@ -21,7 +21,7 @@ Title: report/1. One run of one specialist on one subject, and its findings. A g
 
 ## `schema/finding.schema.json`
 
-Title: finding/1. One finding, in the format every specialist in the set writes (ITTEN, KERCKHOFFS, ERLANG). The core is the same for all of them; each keeps its own fields in an object named after itself, which this schema does not look inside. No field of a finding, its fingerprint and every extension included, holds secret material: a credential, token, key, password or session, or a hash of one. Adding an optional field keeps the format at finding/1; renaming or removing a field, or adding a required one, makes it finding/2. A report of findings is report/1 (report.schema.json).
+Title: finding/1. One finding, in the format every specialist in the set writes (Itten, Kerckhoffs, Erlang). The core is the same for all of them; each keeps its own fields in an object named after itself, which this schema does not look inside. No field of a finding, its fingerprint and every extension included, holds secret material: a credential, token, key, password or session, or a hash of one. Adding an optional field keeps the format at finding/1; renaming or removing a field, or adding a required one, makes it finding/2. A report of findings is report/1 (report.schema.json).
 
 | Key | Type | Required | Limits | Description |
 |---|---|---|---|---|
@@ -61,7 +61,7 @@ Title: finding/1. One finding, in the format every specialist in the set writes 
 
 ## `schema/finding-itten.schema.json`
 
-Title: finding/1, ITTEN's extension. The "itten" object of a finding/1 that ITTEN wrote: its own fields, beside the core in schema/finding.schema.json.
+Title: finding/1, Itten's extension. The "itten" object of a finding/1 that Itten wrote: its own fields, beside the core in schema/finding.schema.json.
 
 | Key | Type | Required | Limits | Description |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ Title: finding/1, ITTEN's extension. The "itten" object of a finding/1 that ITTE
 | `crops[].frame` | object |  |  | The frame the page was held at for this crop: the document timeline's time in ms, and how many animation frames the page had run. Absent where the page could not be held. |
 | `crops[].frame.time` | number or null | yes |  |  |
 | `crops[].frame.frames` | integer or null |  | minimum 0 |  |
-| `elements` | array of object or null |  |  | Per element of where.elements, in the same order: ITTEN's own fields, or null. |
+| `elements` | array of object or null |  |  | Per element of where.elements, in the same order: Itten's own fields, or null. |
 | `elements[].order` | integer or null |  |  | Position in document order. |
 | `elements[].pseudo` | string or null |  |  |  |
 | `timing` | object |  |  | On a finding that rests on a measured time: whether it counts. It counts only when measured at least 3 times with a relative spread of at most 10%, with the 1-minute load average below half the CPU count before and after, and no software renderer. Otherwise the finding is info, reason is "timing unreliable", causes say why, and was is the severity it would have had. |

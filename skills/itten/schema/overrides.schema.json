@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "itten/schema/overrides.schema.json",
-  "title": "ITTEN overrides",
-  "description": "A project's departures from its system and from ITTEN's rules, one entry each, with the reason. Kept as itten.overrides.json at the project's root; docs/itten-overrides.md is rendered from it by scripts/overrides.js. scripts/telemetry.js reads these files across projects to find rules that many projects set aside.",
+  "title": "Itten overrides",
+  "description": "A project's departures from its system and from Itten's rules, one entry each, with the reason. Kept as itten.overrides.json at the project's root; docs/itten-overrides.md is rendered from it by scripts/overrides.js. scripts/telemetry.js reads these files across projects to find rules that many projects set aside.",
   "type": "object",
   "required": [
     "overrides"
@@ -122,7 +122,7 @@
         "itten": {
           "type": "string",
           "minLength": 1,
-          "description": "The ITTEN version or commit the project was on when it decided, such as 0.3.0."
+          "description": "The Itten version or commit the project was on when it decided, such as 0.3.0."
         }
       }
     }

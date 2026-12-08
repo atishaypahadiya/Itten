@@ -1,4 +1,4 @@
-// ITTEN as an Agent Skill: skills/itten/ (https://agentskills.io/specification).
+// Itten as an Agent Skill: skills/itten/ (https://agentskills.io/specification).
 //
 // The folder holds two files written for it, SKILL.md and scripts/setup.sh,
 // and copies of the repository's own protocol, inspector, schemas and

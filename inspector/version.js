@@ -1,6 +1,6 @@
 // The inspector's version and the commit it runs from, for --version.
 //
-// The commit is read with git from ITTEN's own checkout: a clone or a submodule. A copy of ITTEN that is not its
+// The commit is read with git from Itten's own checkout: a clone or a submodule. A copy of Itten that is not its
 // own checkout (files vendored into another repository, or the tarball GitHub downloads for an action) has no
 // commit of its own, and the line says so rather than naming the enclosing repository's commit. The Agent Skill,
 // installed with gh skill install, is such a copy, but gh records where it came from in SKILL.md's metadata

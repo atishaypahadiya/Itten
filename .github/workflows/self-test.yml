@@ -1,4 +1,4 @@
-# Runs the ITTEN action from this checkout against the fixtures, on every push
+# Runs the Itten action from this checkout against the fixtures, on every push
 # and pull request, and fails unless it reproduces the fixture test: every
 # planted defect caught, nothing else reported, nothing on the clean twins.
 name: Self-test

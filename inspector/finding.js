@@ -1,5 +1,5 @@
 // finding/1: the finding format shared by every specialist in the set
-// (schema/finding.schema.json), and ITTEN's extension to it
+// (schema/finding.schema.json), and Itten's extension to it
 // (schema/finding-itten.schema.json). See protocol/04-inspect.md, "The
 // finding format".
 //
@@ -34,7 +34,7 @@ const PATHS = { count: 'itten.count', 'elements.rect': 'where.elements[].rect', 
 const FLAT = Object.fromEntries(Object.entries(PATHS).map(([k, v]) => [v, k]));
 
 const CORE_ELEMENT = ['sel', 'label', 'text', 'rect'];
-// Every ITTEN finding is measured on a rendered page.
+// Every Itten finding is measured on a rendered page.
 const DETECTION = ['render'];
 // The reference/ IDs in a rule string such as "CRF-16 · LAY-03 · WCAG 1.4.10".
 const ruleIds = (rule) => String(rule ?? '').split(/\s*·\s*/).filter((r) => /^[A-Z][A-Z0-9]*-[0-9]+$/.test(r));

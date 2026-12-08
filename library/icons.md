@@ -2,7 +2,7 @@
 
 Use only when a project's brief asks for it.
 
-ITTEN uses Lucide (ISC licence, lucide-static 1.73.0). Each icon is a stroked path on a 24-unit grid with round caps and joins, so its stroke width can be set at the point of use. That lets icons match the stem of the text beside them, as SHP-10 asks. The same cannot be done with Phosphor's raw SVGs, which are filled outlines in four fixed weights. Tabler can be adjusted the same way and has three times as many icons. Lucide was preferred for its published geometric rules (2 px stroke, 1 px padding, 2 px corner radius, 2 px minimum gaps, an optical-volume check against `circle` and `square`), which keep a re-stroked set even, and because ITTEN does not need 5,000 icons. The stroke rule is `stroke_px = stem_em × text_px`, with the stem taken from Atkinson Hyperlegible Next at the weight of the adjacent text (`research/type.md`). On the 24-unit grid that becomes `stroke_units = stroke_px × 24 / icon_px`. Next to Regular text the result is about 1.4–1.6 units, lighter than Lucide's default of 2.
+Itten uses Lucide (ISC licence, lucide-static 1.73.0). Each icon is a stroked path on a 24-unit grid with round caps and joins, so its stroke width can be set at the point of use. That lets icons match the stem of the text beside them, as SHP-10 asks. The same cannot be done with Phosphor's raw SVGs, which are filled outlines in four fixed weights. Tabler can be adjusted the same way and has three times as many icons. Lucide was preferred for its published geometric rules (2 px stroke, 1 px padding, 2 px corner radius, 2 px minimum gaps, an optical-volume check against `circle` and `square`), which keep a re-stroked set even, and because Itten does not need 5,000 icons. The stroke rule is `stroke_px = stem_em × text_px`, with the stem taken from Atkinson Hyperlegible Next at the weight of the adjacent text (`research/type.md`). On the 24-unit grid that becomes `stroke_units = stroke_px × 24 / icon_px`. Next to Regular text the result is about 1.4–1.6 units, lighter than Lucide's default of 2.
 
 ## Comparison
 
@@ -39,7 +39,7 @@ stroke_units = stroke_px × 24 / icon_px     (value for stroke-width on the 24-u
 | 24 | 17 | 1.43 → **1.43** | 1.81 → **1.81** | 2.08 → **2.08** |
 | 32 | 22 | 1.85 → **1.39** | 2.34 → **1.75** | 2.69 → **2.02** |
 
-Lucide's default of 2 units is 0.0833 of the icon size. That matches the Regular stem (0.0840 em) only when the icon is as large as the text. In ITTEN icons are 1.2–1.45 times the text size, so the default comes out a full weight heavier than Regular text, about Medium. The smallest stroke in the table is 1.09 CSS px, so none of the values fall below the one-pixel point where lines turn grey on 1× screens.
+Lucide's default of 2 units is 0.0833 of the icon size. That matches the Regular stem (0.0840 em) only when the icon is as large as the text. In Itten icons are 1.2–1.45 times the text size, so the default comes out a full weight heavier than Regular text, about Medium. The smallest stroke in the table is 1.09 CSS px, so none of the values fall below the one-pixel point where lines turn grey on 1× screens.
 
 Two ways to apply it:
 
@@ -68,4 +68,4 @@ Each file starts with an `<!-- @license lucide-static v1.73.0 - ISC -->` comment
 - `@phosphor-icons/core` on npm (raw SVG assets): https://www.npmjs.com/package/@phosphor-icons/core
 - MDN, `vector-effect`: https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/vector-effect
 - Text stem measurements: `research/type.md`
-- ITTEN rules used: SHP-10 (`reference/ui/04-shape-depth-materials.md`), TYP-03 (`reference/ui/02-typography.md`).
+- Itten rules used: SHP-10 (`reference/ui/04-shape-depth-materials.md`), TYP-03 (`reference/ui/02-typography.md`).

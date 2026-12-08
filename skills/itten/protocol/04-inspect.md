@@ -11,7 +11,7 @@ npm install --save-dev playwright
 npx playwright install chromium webkit firefox
 ```
 
-An engine that is not installed or does not start is not an error: the run continues, and the report's `engines.notRun` names it with the reason. Read that field before saying a page was checked in an engine. Where each engine has been run (21 November 2026): Chromium and WebKit on macOS 27.2 and on Linux (`ubuntu-24.04`, GitHub's runners); Firefox on Linux only, and only in ITTEN's own self-test, where the fixtures are inspected with WebKit and Firefox on every push. Playwright's Firefox 159 does not start on macOS 27.2 ("Could not find profile folder"), and no run of ITTEN's Firefox pass on a Mac, or on a project's own pages, is on record.
+An engine that is not installed or does not start is not an error: the run continues, and the report's `engines.notRun` names it with the reason. Read that field before saying a page was checked in an engine. Where each engine has been run (21 November 2026): Chromium and WebKit on macOS 27.2 and on Linux (`ubuntu-24.04`, GitHub's runners); Firefox on Linux only, and only in Itten's own self-test, where the fixtures are inspected with WebKit and Firefox on every push. Playwright's Firefox 159 does not start on macOS 27.2 ("Could not find profile folder"), and no run of Itten's Firefox pass on a Mac, or on a project's own pages, is on record.
 
 Then, with the page served locally or deployed:
 
@@ -30,7 +30,7 @@ node itten/inspector/inspect.js http://localhost:5173/ --system itten.system.jso
 | `--no-breakpoint-widths` | Measure the four default widths only, without the widths around each breakpoint. |
 | `--workers <n>` | How many jobs run at once (see "How a run is scheduled"). Default: the CPU cores less two, and no more than one per GB of memory beyond 2 GB. `1` runs them one after another. The findings are the same for any number. |
 | `--shard <i>/<n>` | Measure every n-th job, starting with job i, and write `shard.json` to `--out` instead of a report. For splitting one page across CI jobs. |
-| `--merge <dir>,<dir>,...` | Combine the shards written with `--shard` into one report: the findings recorded in order, the crops, motion and the baseline comparison. Give the same URL and options as the shards had; the site must be served again for the crops and motion. It stops if a shard is missing, came from another ITTEN version, or planned other jobs. |
+| `--merge <dir>,<dir>,...` | Combine the shards written with `--shard` into one report: the findings recorded in order, the crops, motion and the baseline comparison. Give the same URL and options as the shards had; the site must be served again for the crops and motion. It stops if a shard is missing, came from another Itten version, or planned other jobs. |
 | `--key-widths a,b,c` | Widths for the contrast and font passes. Default `320,768,1440`. |
 | `--engines webkit,firefox` | The engines for the second pass on layout. Default both. |
 | `--no-engines` | Skip the WebKit and Firefox pass. |
@@ -44,7 +44,7 @@ node itten/inspector/inspect.js http://localhost:5173/ --system itten.system.jso
 | `--page <key>` | The page's key in the baseline. Default the URL's path and query, so a local run and a deployed one share an entry. |
 | `--validate <path>` | Only validate a system file against `schema/system.schema.json`. |
 
-A run prints its plan before the jobs start: how many there are, on how many workers, and how long they and the motion pass should take, estimated from the times recorded on earlier runs (`dist/timings.json` in ITTEN's folder, which git ignores; `ITTEN_TIMINGS` names another file). On a first run the estimates are fixed guesses. `schedule` in the report gives the workers, the jobs and the time each phase took.
+A run prints its plan before the jobs start: how many there are, on how many workers, and how long they and the motion pass should take, estimated from the times recorded on earlier runs (`dist/timings.json` in Itten's folder, which git ignores; `ITTEN_TIMINGS` names another file). On a first run the estimates are fixed guesses. `schedule` in the report gives the workers, the jobs and the time each phase took.
 
 ### The baseline
 
@@ -161,7 +161,7 @@ Below the findings, "Values in use" counts the distinct font sizes and spacing v
 
 ## The finding format: finding/1 and report/1
 
-Every `report.json` is a report/1, and every finding in it a finding/1. They are the contract between the specialists of the set (ITTEN, KERCKHOFFS, ERLANG; see the README): each writes its runs and findings in them, so one gate can read all of them the same way. The core is defined in [`schema/report.schema.json`](../schema/report.schema.json) and [`schema/finding.schema.json`](../schema/finding.schema.json); ITTEN's own finding fields in [`schema/finding-itten.schema.json`](../schema/finding-itten.schema.json).
+Every `report.json` is a report/1, and every finding in it a finding/1. They are the contract between the specialists of the set (Itten, Kerckhoffs, Erlang; see the README): each writes its runs and findings in them, so one gate can read all of them the same way. The core is defined in [`schema/report.schema.json`](../schema/report.schema.json) and [`schema/finding.schema.json`](../schema/finding.schema.json); Itten's own finding fields in [`schema/finding-itten.schema.json`](../schema/finding-itten.schema.json).
 
 **No field holds secret material.** No field of a report or a finding, fingerprints and extensions included, holds a credential, token, key, password or session, or a hash of one: a hash of a guessable secret can be confirmed by hashing guesses. A secret is named by what it is (issuer, kind, prefix, length), never by its value.
 
@@ -171,12 +171,12 @@ Every `report.json` is a report/1, and every finding in it a finding/1. They are
 |---|---|
 | `schema` | `"report/1"`. |
 | `specialist`, `version` | Who wrote it (`itten`) and its version. |
-| `status` | `complete`: every check ran. `partial`: some did not; ITTEN's runs are partial when a step timed out or `--wait-for` never matched. `refused`: nothing was judged, because the subject could not be reached, the run failed or was stopped before judging, or a guard declined to run it. |
+| `status` | `complete`: every check ran. `partial`: some did not; Itten's runs are partial when a step timed out or `--wait-for` never matched. `refused`: nothing was judged, because the subject could not be reached, the run failed or was stopped before judging, or a guard declined to run it. |
 | `reason` | Why, when `partial` or `refused`. |
-| `subject`, `started` | What was inspected (for ITTEN, the page's URL) and when the run began. |
+| `subject`, `started` | What was inspected (for Itten, the page's URL) and when the run began. |
 | `findings` | The finding/1 list. Empty when refused. |
 
-A gate reads `status` before `findings`. Only a complete run's findings say what is and is not wrong; a partial run's findings are real but do not cover everything; a refused run's empty list never means clean. The ITTEN action fails a refused page as a problem, whatever `fail-on` says, and states a partial one under its table. ITTEN writes a refused `report.json` as soon as a run starts and replaces it when the run ends, so a run that crashes, is stopped by the watchdog or is killed never leaves an earlier report, or none, to be read as its own. The core fields are reserved; a specialist keeps its own run data beside them (ITTEN's sweep, coverage, motion and the rest).
+A gate reads `status` before `findings`. Only a complete run's findings say what is and is not wrong; a partial run's findings are real but do not cover everything; a refused run's empty list never means clean. The Itten action fails a refused page as a problem, whatever `fail-on` says, and states a partial one under its table. Itten writes a refused `report.json` as soon as a run starts and replaces it when the run ends, so a run that crashes, is stopped by the watchdog or is killed never leaves an earlier report, or none, to be read as its own. The core fields are reserved; a specialist keeps its own run data beside them (Itten's sweep, coverage, motion and the rest).
 
 ### The finding: finding/1
 
@@ -189,18 +189,18 @@ A gate reads `status` before `findings`. Only a complete run's findings say what
 | `fingerprint` | The same for the same finding in every run, and different for different findings: runs are compared by fingerprint. By convention the check, then the parts of `where` that identify the finding, joined by `\|`. Built only from what stays the same between runs: never a measured value, a report id, a host or port, a record id or an element's text. |
 | `message` | The finding, in a sentence or two, with its measured values. |
 | `measured` | Paths of the fields whose values differ between any two runs: dotted from the finding's root, `[]` for each item of a list, `message` for the numbers in the message. Empty when none. Every field not listed is compared exactly. |
-| `floor` | `"security"`, `"accessibility"` or `null`. ITTEN's accessibility floors are `contrast` (WCAG 1.4.3), `overflow` (1.4.10), `clipping` and `text-resize` (1.4.4), `target-size` (2.5.8) and `flash` (2.3.1). Every other check is craft (`null`), `spacing-unit` included: it cites 1.4.4 as context, but spacing that keeps its size when text doubles does not by itself lose content. Where specialists conflict, security floors come first, then accessibility floors, then craft. |
-| `detection` | How it was detected, one or more of: `render` (measured in a browser on a rendered page), `static` (read from source, history or build output), `config` (read from configuration), `trace` (read from telemetry of a run at low rate), `live` (observed by sending requests to a running deployment of the owner's app), `load` (measured under generated load). Every ITTEN finding is `["render"]`. Not part of the fingerprint: a defect found statically and then confirmed live is one finding. |
-| `rules` | Optional. The rule IDs it comes from, from the specialist's reference (`CRF-16`, `LAY-03`). Citations of outside standards stay in the extension: ITTEN's `itten.rule` keeps the full line shown to the reader, WCAG criteria included. |
-| `where` | Any of four lists, at least one non-empty: `elements` (of a rendered page: `{ sel, label, text, rect }`), `locations` (in code: `{ file, line, column, symbol }`, only `file` required), `endpoints` (of a service: `{ method, route, service, protocol }`, `route` a template such as `/orders/:id`, never a concrete path) and `resources` (named things: `{ kind, name }`, such as a table or a whole service). A finding that shows in one place and is fixed in another lists both. ITTEN writes `elements`, or for a finding on the page as a whole (a failed request, a step that timed out) `resources: [{ "kind": "page", "name": "/path" }]`. |
+| `floor` | `"security"`, `"accessibility"` or `null`. Itten's accessibility floors are `contrast` (WCAG 1.4.3), `overflow` (1.4.10), `clipping` and `text-resize` (1.4.4), `target-size` (2.5.8) and `flash` (2.3.1). Every other check is craft (`null`), `spacing-unit` included: it cites 1.4.4 as context, but spacing that keeps its size when text doubles does not by itself lose content. Where specialists conflict, security floors come first, then accessibility floors, then craft. |
+| `detection` | How it was detected, one or more of: `render` (measured in a browser on a rendered page), `static` (read from source, history or build output), `config` (read from configuration), `trace` (read from telemetry of a run at low rate), `live` (observed by sending requests to a running deployment of the owner's app), `load` (measured under generated load). Every Itten finding is `["render"]`. Not part of the fingerprint: a defect found statically and then confirmed live is one finding. |
+| `rules` | Optional. The rule IDs it comes from, from the specialist's reference (`CRF-16`, `LAY-03`). Citations of outside standards stay in the extension: Itten's `itten.rule` keeps the full line shown to the reader, WCAG criteria included. |
+| `where` | Any of four lists, at least one non-empty: `elements` (of a rendered page: `{ sel, label, text, rect }`), `locations` (in code: `{ file, line, column, symbol }`, only `file` required), `endpoints` (of a service: `{ method, route, service, protocol }`, `route` a template such as `/orders/:id`, never a concrete path) and `resources` (named things: `{ kind, name }`, such as a table or a whole service). A finding that shows in one place and is fixed in another lists both. Itten writes `elements`, or for a finding on the page as a whole (a failed request, a step that timed out) `resources: [{ "kind": "page", "name": "/path" }]`. |
 
-Each specialist keeps its own fields in an object named after itself. The core schema accepts any such object and never looks inside it; each specialist validates its own. ITTEN's, `itten`, holds the finding's `id` in this report (not stable between runs), `count`, `seen`, `first`, `title`, `rule`, `crops` (each marked `composited` where made from the measured frame), `elements` (per element of `where.elements`, in the same order: its document `order` and, from the motion checks, `pseudo`), and where they apply `movingBackground`, `resize`, `resources` and `render`.
+Each specialist keeps its own fields in an object named after itself. The core schema accepts any such object and never looks inside it; each specialist validates its own. Itten's, `itten`, holds the finding's `id` in this report (not stable between runs), `count`, `seen`, `first`, `title`, `rule`, `crops` (each marked `composited` where made from the measured frame), `elements` (per element of `where.elements`, in the same order: its document `order` and, from the motion checks, `pseudo`), and where they apply `movingBackground`, `resize`, `resources` and `render`.
 
 ### Versions
 
 Adding an optional field, to the core or to an extension, keeps the formats at finding/1 and report/1. Renaming or removing a field, or adding a required one, makes finding/2 or report/2. A reader that knows version 1 refuses a version 2.
 
-Reports written before 0.3.5 have no envelope and keep flat findings in `issues` (`elements`, `crops`, `count` and the rest at the top level, no `schema`). ITTEN's tools read both (`findingsOf()` and `view()` in `inspector/finding.js`), so `scripts/parity-test.js --saved` and a committed baseline keep working. Every finding saved from 0.3.0 to 0.3.4 (6,173 of them, kept from HundredLives, neptune-fork and the fixtures) passes both schemas once written as finding/1 and reads back unchanged.
+Reports written before 0.3.5 have no envelope and keep flat findings in `issues` (`elements`, `crops`, `count` and the rest at the top level, no `schema`). Itten's tools read both (`findingsOf()` and `view()` in `inspector/finding.js`), so `scripts/parity-test.js --saved` and a committed baseline keep working. Every finding saved from 0.3.0 to 0.3.4 (6,173 of them, kept from HundredLives, neptune-fork and the fixtures) passes both schemas once written as finding/1 and reads back unchanged.
 
 ## Fix in this order
 
@@ -217,7 +217,7 @@ Within a severity, fix the findings seen at the most widths first: they are stru
 
 Some findings are deliberate: an optical offset (LAY-10), a display headline that breaks the type scale on purpose, a carousel that clips its next slide as a hint (LAY-08). For each one:
 
-1. Add an entry to `itten.overrides.json` with the rule ID, the check, the selector or scope, the value, what is used instead, the reason, whether the floors still hold, the date and the ITTEN version (`schema/overrides.schema.json`). Then run `node itten/scripts/overrides.js render` to rewrite `docs/itten-overrides.md`, the page people read. The ITTEN action fails a run whose overrides file does not validate or whose page is out of date.
+1. Add an entry to `itten.overrides.json` with the rule ID, the check, the selector or scope, the value, what is used instead, the reason, whether the floors still hold, the date and the Itten version (`schema/overrides.schema.json`). Then run `node itten/scripts/overrides.js render` to rewrite `docs/itten-overrides.md`, the page people read. The Itten action fails a run whose overrides file does not validate or whose page is out of date.
 2. Mark the element with `data-itten-ignore="<check>"` (several checks separated by spaces, or `all`). It applies to that element only. To reach everything inside it as well, a carousel or a live feed, add `data-itten-ignore-subtree`. Until 0.3.5 the attribute always reached the descendants; an ignore that relied on that needs `data-itten-ignore-subtree` now. `fixtures/ignore.html` and `scripts/ignore-test.js` hold the cases.
 
 The report counts ignored element and check pairs, so an ignore without an override entry shows up in review. Never ignore an error that breaks an accessibility floor for text people need to read or targets people need to use.

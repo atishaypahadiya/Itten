@@ -1,7 +1,7 @@
-// Local static server. Plain Node, no dependencies. Serves ITTEN itself (the
-// fixtures) by default, or any directory: the ITTEN action uses it for a
+// Local static server. Plain Node, no dependencies. Serves Itten itself (the
+// fixtures) by default, or any directory: the Itten action uses it for a
 // project's static build.
-// Usage: node scripts/serve.js [port] [dir]   (default 4173, ITTEN's root)
+// Usage: node scripts/serve.js [port] [dir]   (default 4173, Itten's root)
 
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';

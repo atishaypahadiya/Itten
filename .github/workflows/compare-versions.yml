@@ -1,6 +1,6 @@
-# Measures one site with two ITTEN versions and lists what the newer one finds that the older one does not,
+# Measures one site with two Itten versions and lists what the newer one finds that the older one does not,
 # so an upgrade can be judged before a project moves its pin, and heavy sweeps run on GitHub's machines instead
-# of a shared one. One job per version, page and mode, each with ITTEN checked out at its tag (or at a full
+# of a shared one. One job per version, page and mode, each with Itten checked out at its tag (or at a full
 # commit, to measure main before it is tagged), the site built
 # and served from the same commit; then scripts/compare-versions.mjs on all of them. Reports, crops and the
 # comparison (new.md, with the crops of every finding it lists) are uploaded as artifacts.
@@ -8,7 +8,7 @@
 # Run it from the Actions tab or with:
 #   gh workflow run compare-versions.yml -f site-repo=owner/repo -f site-ref=<sha> -f pages='/, /about/' \
 #     -f version-a=v0.3.4 -f version-b=v0.3.5 -f modes=both [-f build='...'] [-f serve-dir=docs] [-f system=itten.system.json] [-f workers=1]
-# A pull request that changes this workflow or the script runs it on ITTEN's own distinct-value fixture, quick
+# A pull request that changes this workflow or the script runs it on Itten's own distinct-value fixture, quick
 # mode, so the workflow is tested before it is merged.
 name: Compare versions
 
@@ -38,10 +38,10 @@ on:
         required: false
         default: ''
       version-a:
-        description: 'Older ITTEN version: a tag such as v0.3.4, or a full commit'
+        description: 'Older Itten version: a tag such as v0.3.4, or a full commit'
         required: true
       version-b:
-        description: 'Newer ITTEN version: a tag such as v0.3.5, or a full commit (main before it is tagged)'
+        description: 'Newer Itten version: a tag such as v0.3.5, or a full commit (main before it is tagged)'
         required: true
       modes:
         description: 'quick, full, or both'
@@ -141,7 +141,7 @@ jobs:
       PAGE_PATH: ${{ matrix.path }}
       PAGE: ${{ matrix.page }}
     steps:
-      - name: ITTEN at ${{ matrix.version }}
+      - name: Itten at ${{ matrix.version }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ matrix.ref }}

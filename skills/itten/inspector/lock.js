@@ -1,13 +1,13 @@
-// The timing lock (docs/CONTRACT.md, "The timing lock"). While ITTEN times
+// The timing lock (docs/CONTRACT.md, "The timing lock"). While Itten times
 // anything (the benchmark and the watch load before the jobs; the motion
 // pass after them) it holds a lock file, so a tool that generates load on
 // the same machine can wait: load takes CPU from the browser being timed.
 //
-// One file per ITTEN process, timing-<pid>.json, in
+// One file per Itten process, timing-<pid>.json, in
 // ${ITTEN_LOCK_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/itten/locks},
 // a directory made with mode 0700. The file is written to a .tmp name and
 // renamed, so a reader never sees half a file. It is removed when the phase
-// ends, when the process exits, and on SIGINT and SIGTERM. ITTEN writes,
+// ends, when the process exits, and on SIGINT and SIGTERM. Itten writes,
 // renews and removes its own lock; other tools only read.
 
 import { mkdirSync, writeFileSync, renameSync, rmSync, readdirSync, readFileSync, statSync, chmodSync } from 'node:fs';

@@ -1,5 +1,5 @@
-name: ITTEN inspector
-description: Inspect rendered pages against the project's ITTEN system, keep one pull request comment with new and fixed findings, and upload the report and crops.
+name: Itten inspector
+description: Inspect rendered pages against the project's Itten system, keep one pull request comment with new and fixed findings, and upload the report and crops.
 author: Atishay Pahadiya
 
 inputs:
@@ -40,7 +40,7 @@ inputs:
     required: false
     default: 'false'
   overrides:
-    description: The project's overrides file. When it exists it must validate against ITTEN's schema, and docs/itten-overrides.md must be rendered from it.
+    description: The project's overrides file. When it exists it must validate against Itten's schema, and docs/itten-overrides.md must be rendered from it.
     required: false
     default: itten.overrides.json
   comment:
@@ -111,7 +111,7 @@ runs:
         node-version: '24'
         package-manager-cache: false
 
-    - name: Install ITTEN's dependencies
+    - name: Install Itten's dependencies
       id: deps
       shell: bash
       working-directory: ${{ github.action_path }}

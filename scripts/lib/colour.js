@@ -1,4 +1,4 @@
-// Colour maths for ITTEN. No dependencies.
+// Colour maths for Itten. No dependencies.
 // OKLab/OKLCH conversions follow B. Ottosson, "A perceptual color space for
 // image processing" (2020), https://bottosson.github.io/posts/oklab/
 // WCAG 2.2 relative luminance and contrast ratio: https://www.w3.org/TR/WCAG22/#dfn-relative-luminance

@@ -1,6 +1,6 @@
-# Using ITTEN in a project
+# Using Itten in a project
 
-ITTEN is a detail discipline and an inspector. It has no palette, no typeface and no template, and nothing in it applies a value on its own. Taste comes from each project's brief and the work it takes inspiration from. ITTEN's job starts after that: it turns the inspiration into measurements, holds the build to them, and checks the rendered page up close for the small errors that make work look approximate.
+Itten is a detail discipline and an inspector. It has no palette, no typeface and no template, and nothing in it applies a value on its own. Taste comes from each project's brief and the work it takes inspiration from. Itten's job starts after that: it turns the inspiration into measurements, holds the build to them, and checks the rendered page up close for the small errors that make work look approximate.
 
 ## The loop
 
@@ -30,7 +30,7 @@ Two ways, both supported: as an Agent Skill, for a coding agent that loads skill
 
 ### As an Agent Skill
 
-`skills/itten/` is ITTEN as an [Agent Skill](https://agentskills.io/specification): `SKILL.md`, the protocol, the inspector, the schemas, the lockfile, and `scripts/setup.sh`, the skill's own installer. One command installs it into a project, with the [GitHub CLI](https://cli.github.com/)'s `gh skill`, a preview command (tested with gh 2.103.3):
+`skills/itten/` is Itten as an [Agent Skill](https://agentskills.io/specification): `SKILL.md`, the protocol, the inspector, the schemas, the lockfile, and `scripts/setup.sh`, the skill's own installer. One command installs it into a project, with the [GitHub CLI](https://cli.github.com/)'s `gh skill`, a preview command (tested with gh 2.103.3):
 
 ```sh
 gh skill install atishaypahadiya/itten itten --pin <tag-or-commit>
@@ -50,13 +50,13 @@ The copies in `skills/itten/` are assembled from the repository (`node scripts/s
 
 ### As a git submodule
 
-Add ITTEN to the project as a git submodule at `itten/`, pinned to a commit or tag:
+Add Itten to the project as a git submodule at `itten/`, pinned to a commit or tag:
 
 ```sh
 git submodule add <itten-repo-url> itten
 git -C itten checkout <tag-or-commit>
 git add itten .gitmodules
-git commit -m "Add ITTEN"
+git commit -m "Add Itten"
 ```
 
 To update, check out a newer commit inside `itten/`, read `itten/reference/CHANGELOG.md` and the diff of `itten/protocol/`, then commit the new pointer. A rule change can turn a clean report into a failing one, so update on purpose, not as a side effect.
@@ -70,7 +70,7 @@ npx playwright install chromium webkit firefox
 
 WebKit and Firefox give a second opinion on layout. If either is missing or does not start, the run continues, and the report says which engine did not run and why (`engines.notRun`); a run with an engine missing is not a run with all of them, so read that field.
 
-Where each engine has been run (21 November 2026): Chromium and WebKit on macOS 27.2 and on Linux (`ubuntu-24.04`, GitHub's runners); Firefox on Linux only, and only in ITTEN's own self-test, where the fixtures are inspected with WebKit and Firefox on every push. Playwright's Firefox 159 does not start on macOS 27.2 ("Could not find profile folder"), and no run of ITTEN's Firefox pass on a Mac, or on a project's own pages, is on record.
+Where each engine has been run (21 November 2026): Chromium and WebKit on macOS 27.2 and on Linux (`ubuntu-24.04`, GitHub's runners); Firefox on Linux only, and only in Itten's own self-test, where the fixtures are inspected with WebKit and Firefox on every push. Playwright's Firefox 159 does not start on macOS 27.2 ("Could not find profile folder"), and no run of Itten's Firefox pass on a Mac, or on a project's own pages, is on record.
 
 ## Run the inspector
 
@@ -86,12 +86,12 @@ By default the inspector measures the page at 320, 768, 1440 and 1920 px wide an
 
 ## On every pull request
 
-ITTEN is also a GitHub Action. It serves or opens the project's pages, runs the inspector on each in Chromium and WebKit, uploads `report.html` and the crops as a workflow artifact, writes the counts to the job summary, and keeps one comment on the pull request: counts by severity, the top findings, and what is new or fixed since the project's baseline. It edits that comment on every push, so there is never a second one.
+Itten is also a GitHub Action. It serves or opens the project's pages, runs the inspector on each in Chromium and WebKit, uploads `report.html` and the crops as a workflow artifact, writes the counts to the job summary, and keeps one comment on the pull request: counts by severity, the top findings, and what is new or fixed since the project's baseline. It edits that comment on every push, so there is never a second one.
 
 Add `.github/workflows/itten.yml` to the project:
 
 ```yaml
-name: ITTEN
+name: Itten
 
 on:
   pull_request:
@@ -202,13 +202,13 @@ A shard job writes a short job summary and no comment, and does not fail on find
 
 The baseline holds the findings the project has accepted for now, each logged as an override, so a pull request is judged by what it adds. To make one, run the workflow once with `write-baseline: true` (from `workflow_dispatch`, say), download the artifact, and commit its `itten-baseline.json` at the project's root. Write it in CI rather than on a laptop: fonts and line breaks differ between platforms, and those differences would show as new and fixed findings. Rewrite it when an accepted finding is fixed, or the fixed count stays above zero. On the command line, `inspect.js <url> --baseline itten-baseline.json` compares in the same way and `--write-baseline` writes one.
 
-Permissions. The comment needs `pull-requests: write`, given to the job as above; nothing else needs more than `contents: read`. A pull request from a fork runs with a read-only token, so it gets the job summary and no comment, and the run does not fail for that. Every third-party action the ITTEN action uses is pinned by commit SHA; pin ITTEN the same way if your policy asks for it.
+Permissions. The comment needs `pull-requests: write`, given to the job as above; nothing else needs more than `contents: read`. A pull request from a fork runs with a read-only token, so it gets the job summary and no comment, and the run does not fail for that. Every third-party action the Itten action uses is pinned by commit SHA; pin Itten the same way if your policy asks for it.
 
-The action installs Chromium and WebKit with Playwright and caches them between runs, and asks for WebKit as the only second-opinion engine: a project that uses the action gets no Firefox pass. It is tested on `ubuntu-24.04` runners. ITTEN's own self-test installs Firefox as well and inspects the fixtures with it; that is the only place the Firefox pass runs.
+The action installs Chromium and WebKit with Playwright and caches them between runs, and asks for WebKit as the only second-opinion engine: a project that uses the action gets no Firefox pass. It is tested on `ubuntu-24.04` runners. Itten's own self-test installs Firefox as well and inspects the fixtures with it; that is the only place the Firefox pass runs.
 
 ## Overrides
 
-Every departure from the project's system or from an ITTEN rule is written down with a reason. A departure with a reason is a decision; one without a reason is a defect nobody has noticed yet (`reference/DECISIONS.md`, DEC-08).
+Every departure from the project's system or from an Itten rule is written down with a reason. A departure with a reason is a decision; one without a reason is a defect nobody has noticed yet (`reference/DECISIONS.md`, DEC-08).
 
 The record is `itten.overrides.json` at the project's root, validated by `itten/schema/overrides.schema.json`:
 
@@ -244,9 +244,9 @@ The action runs the same check whenever `itten.overrides.json` exists. `fixtures
 
 To silence an inspector check on an element whose override is logged, add `data-itten-ignore="<check>"` to it, for example `data-itten-ignore="near-miss-edge"`. It skips that check on that element only; add `data-itten-ignore-subtree` as well to skip it on everything inside the element. The report counts ignored elements, so an ignore without a matching override entry is easy to find.
 
-Overrides are also how ITTEN learns. Once a month, `scripts/telemetry.js` reads `itten.overrides.json` from each public repository of ITTEN's owner that includes ITTEN as a submodule, and nothing else from those repositories. A rule overridden in three or more projects gets an issue in ITTEN with the reasons side by side, since a rule that many projects set aside is a rule to rewrite. The latest run is in `research/telemetry.md`.
+Overrides are also how Itten learns. Once a month, `scripts/telemetry.js` reads `itten.overrides.json` from each public repository of Itten's owner that includes Itten as a submodule, and nothing else from those repositories. A rule overridden in three or more projects gets an issue in Itten with the reasons side by side, since a rule that many projects set aside is a rule to rewrite. The latest run is in `research/telemetry.md`.
 
-## What else is in ITTEN
+## What else is in Itten
 
 - `reference/`: 131 cited rules with IDs (LAY-05, COL-01 …). The protocol cites them.
 - `library/`: earlier research on fashion colourways, typefaces, icons and texture, with the font and icon files. Use any of it only when a project's brief asks for it.

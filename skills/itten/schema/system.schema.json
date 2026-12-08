@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "itten/schema/system.schema.json",
-  "title": "ITTEN project system",
+  "title": "Itten project system",
   "description": "A project's own closed design system, derived from its teardown (protocol/02-system.md). Every value the build uses comes from here or is logged in docs/itten-overrides.md. Lengths are CSS px at a 16 px root.",
   "type": "object",
   "required": [

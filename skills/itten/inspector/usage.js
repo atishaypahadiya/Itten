@@ -3,7 +3,7 @@
 // arguments than it takes prints what is wrong and exits 64 (EX_USAGE in
 // sysexits.h) before it does anything: no report, no browser.
 //
-// The exit codes every ITTEN command shares with KERCKHOFFS and ERLANG:
+// The exit codes every Itten command shares with Kerckhoffs and Erlang:
 //   0   complete, and no failing finding
 //   1   failing findings, whether the run is complete or partial
 //   2   refused: a guard declined to run, and nothing was judged

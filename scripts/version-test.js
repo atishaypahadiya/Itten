@@ -1,4 +1,4 @@
-// --version prints the version and the commit, and runs nothing else; a copy of ITTEN that is not its own git
+// --version prints the version and the commit, and runs nothing else; a copy of Itten that is not its own git
 // checkout says the commit is unknown instead of naming another repository's commit.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';

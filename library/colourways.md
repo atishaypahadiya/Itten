@@ -1,6 +1,6 @@
 # Colourways
 
-Use only when a project's brief asks for it. The contrast figures below were computed against a cream ground (#FFF9E7) and a warm night ground that ITTEN no longer ships. A project that uses a pair must recompute every figure against its own grounds.
+Use only when a project's brief asks for it. The contrast figures below were computed against a cream ground (#FFF9E7) and a warm night ground that Itten no longer ships. A project that uses a pair must recompute every figure against its own grounds.
 
 The colours in this note come in pairs that fashion houses actually put together: in a runway look, a museum-held garment or a house signature. Nine pairs are kept. Each was sampled from a photograph of the named source, converted to OKLCH, given a proportion by Itten's contrast of extension, and then given a functional variant whose text pairs pass WCAG 2.2 AA. Every colour value here is an estimate from a photograph, not the house's own colour. Lighting, white balance, the camera and JPEG compression all shift it.
 
@@ -12,7 +12,7 @@ The colours in this note come in pairs that fashion houses actually put together
 
 **OKLCH.** Hex samples are converted to OKLCH with Björn Ottosson's matrices (`scripts/lib/colour.js`). All nine pairs sit inside sRGB, so no gamut mapping was needed.
 
-**Proportion.** Itten's contrast of extension sets the area of each colour in inverse ratio to its light value, using Goethe's values: yellow 9, orange 8, red 6, green 6, blue 4, violet 3 (Itten, *The Art of Color*, 1961). ITTEN places those six values at the OKLCH hues of #FF0000, #FF8000, #FFFF00, #00FF00, #0000FF and #8000FF and interpolates between them by hue angle. A pair with values a and b gets shares b/(a+b) and a/(a+b). Goethe's values are for saturated hues. The shares are a starting point and hold best for the saturated pairs (Jil Sander, Gucci, Hermès). They say little about near-blacks such as the Schiaparelli aubergine or the Celine oxblood, where lightness, not hue, does most of the work. The share is the share of the coloured area. Neutrals take whatever is left.
+**Proportion.** Itten's contrast of extension sets the area of each colour in inverse ratio to its light value, using Goethe's values: yellow 9, orange 8, red 6, green 6, blue 4, violet 3 (Itten, *The Art of Color*, 1961). Itten places those six values at the OKLCH hues of #FF0000, #FF8000, #FFFF00, #00FF00, #0000FF and #8000FF and interpolates between them by hue angle. A pair with values a and b gets shares b/(a+b) and a/(a+b). Goethe's values are for saturated hues. The shares are a starting point and hold best for the saturated pairs (Jil Sander, Gucci, Hermès). They say little about near-blacks such as the Schiaparelli aubergine or the Celine oxblood, where lightness, not hue, does most of the work. The share is the share of the coloured area. Neutrals take whatever is left.
 
 **Display and functional modes.** Display mode is the pair as estimated, for posters, hero moments and large type; it may fail contrast on purpose. Functional mode keeps each colour's hue and moves its lightness, in steps of 0.0025 L, until:
 
@@ -466,4 +466,4 @@ When these were computed (November 2026), every functional pair passed AA in lig
 - W3C, *WCAG 2.2*, SC 1.4.3, 1.4.6, 1.4.11. https://www.w3.org/TR/WCAG22/
 - A. Somers, *APCA*, SAPC-APCA 0.0.98G-4g. https://github.com/Myndex/SAPC-APCA
 - Per-pair sources are listed with each pair above.
-- ITTEN rules used: COL-01, COL-02, COL-03, COL-07 (`reference/ui/03-color-and-contrast.md`).
+- Itten rules used: COL-01, COL-02, COL-03, COL-07 (`reference/ui/03-color-and-contrast.md`).

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Override telemetry: which ITTEN rules do projects set aside, and why?
+// Override telemetry: which Itten rules do projects set aside, and why?
 //
 // Lists an owner's public repositories with the gh CLI, keeps those whose
-// .gitmodules includes ITTEN, reads their itten.overrides.json, and counts
+// .gitmodules includes Itten, reads their itten.overrides.json, and counts
 // overrides by rule. A rule overridden in the threshold number of projects
 // or more (default 3) is flagged with the reasons side by side, since a rule
 // that many projects set aside is a rule to rewrite. Files that do not
@@ -10,7 +10,7 @@
 // Forks are listed and not read: a fork carries its parent's overrides, so
 // counting it would count one project's decisions twice.
 //
-// From each repository it reads .gitmodules and, where that names ITTEN,
+// From each repository it reads .gitmodules and, where that names Itten,
 // itten.overrides.json at the root of the default branch. Nothing else.
 //
 // Usage:
@@ -65,7 +65,7 @@ export function dirSource(dir, owner) {
   };
 }
 
-// A submodule counts as ITTEN when its URL's last segment is itten.
+// A submodule counts as Itten when its URL's last segment is itten.
 export const includesItten = (gitmodules) => /^\s*url\s*=\s*\S*?[/:]itten(?:\.git)?\/?\s*$/im.test(gitmodules || '');
 
 export function collect(source, threshold = 3) {

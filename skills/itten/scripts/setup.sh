@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ITTEN's setup, once per install of this skill. Installs exactly what this
+# Itten's setup, once per install of this skill. Installs exactly what this
 # folder's lockfile pins, and nothing else:
 #   - npm ci: the packages in package-lock.json (Playwright, at the version the
 #     lockfile names) into node_modules/ in this folder;
@@ -45,7 +45,7 @@ command -v npm >/dev/null || { echo "setup: npm is needed, and it is not on PATH
 
 cd "$here"
 # --ignore-scripts: no package's install script runs. --include=dev: Playwright
-# is a devDependency of ITTEN's package.json.
+# is a devDependency of Itten's package.json.
 npm ci --include=dev --ignore-scripts --no-audit --no-fund
 installed="$(node -p 'require("./node_modules/playwright/package.json").version')"
 [[ "$installed" == "$pw" ]] || { echo "setup: npm installed Playwright $installed, not the $pw the lockfile pins" >&2; exit 1; }

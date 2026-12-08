@@ -1,14 +1,14 @@
 # Texture
 
-Use only when a project's brief asks for it. The parameters below were compiled into a stylesheet that ITTEN no longer ships; a project copies them into its own system.
+Use only when a project's brief asks for it. The parameters below were compiled into a stylesheet that Itten no longer ships; a project copies them into its own system.
 
-ITTEN has two textures, grain and paper. Both are drawn by the browser from SVG `feTurbulence` noise, so no image files are shipped. Each comes on a 0–3 intensity ladder. Texture goes on grounds and display surfaces only, never under body text. The inspector's contrast check samples the rendered pixels, so text placed over texture is measured against the texture itself.
+Itten has two textures, grain and paper. Both are drawn by the browser from SVG `feTurbulence` noise, so no image files are shipped. Each comes on a 0–3 intensity ladder. Texture goes on grounds and display surfaces only, never under body text. The inspector's contrast check samples the rendered pixels, so text placed over texture is measured against the texture itself.
 
 ## How it is made
 
 `feTurbulence` generates Perlin noise inside an SVG filter. Its parameters are `type` (`fractalNoise` gives soft, cloudy noise; `turbulence` gives sharper ridges), `baseFrequency` (higher is finer; two values give different x and y scales), `numOctaves` (layers of detail), `seed`, and `stitchTiles="stitch"`, which makes the tile repeat without a seam (W3C Filter Effects, §9.21; MDN). Jimmy Chion's CSS-Tricks article "Grainy Gradients" (2021) popularised layering this noise over a gradient and pushing its contrast with CSS filters.
 
-ITTEN takes a quieter route that keeps the ground colour intact:
+Itten takes a quieter route that keeps the ground colour intact:
 
 1. `feTurbulence` makes noise, as `fractalNoise`.
 2. `feColorMatrix` replaces every pixel's colour with one tint and maps the noise to alpha, with a slope and an offset. The result is a field of tinted specks on a transparent tile.
@@ -58,4 +58,4 @@ Near-black text on the darkest 1% of a level-3 grain over a cream ground (#FFF9E
 - MDN, `<feColorMatrix>`. https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feColorMatrix
 - J. Chion, *Grainy Gradients*, CSS-Tricks, 13 September 2021. https://css-tricks.com/grainy-gradients/
 - WCAG 2.2 relative luminance. https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
-- ITTEN rules used: COL-01 (`reference/ui/03-color-and-contrast.md`), TYP-02 (`reference/ui/02-typography.md`).
+- Itten rules used: COL-01 (`reference/ui/03-color-and-contrast.md`), TYP-02 (`reference/ui/02-typography.md`).

@@ -1,4 +1,4 @@
-// Check ITTEN. Exits 1 on any failure.
+// Check Itten. Exits 1 on any failure.
 // Usage: node scripts/check.js [--full]
 //
 // Fails when:
@@ -29,8 +29,8 @@
 //   does not stop a stalled process (scripts/timeout-test.js);
 // - a frame callback that never returns on the frame clock holds its width,
 //   or is abandoned without a word (scripts/frame-limit-test.js);
-// - --version does not print the version and ITTEN's own commit, or names
-//   another repository's commit for a copy of ITTEN (scripts/version-test.js);
+// - --version does not print the version and Itten's own commit, or names
+//   another repository's commit for a copy of Itten (scripts/version-test.js);
 // - the fast tier (--fast) misses a planted layout or line defect on the
 //   test print, reports anything else or anything on the clean twin, or
 //   takes 30 s or more on either (scripts/fast-test.js);
@@ -270,7 +270,7 @@ try {
   if (compare(rep(f(), r()), { findings: [tf(f()), tf(r())], summary: null, sweep: {} }, 't').length) fail('Parity', 'compare() does not read the findings of a report/1');
   // The action compares a run with the baseline from the default branch (0.3.5's
   // first pull request run stopped here). Every form a baseline comes in is read,
-  // and findings match by fingerprint across forms, so a project upgrading ITTEN
+  // and findings match by fingerprint across forms, so a project upgrading Itten
   // with nothing changed on its site sees nothing new and nothing fixed.
   try {
     const { compare: against, readBaseline: readB, writeBaseline: writeB } = await import('../inspector/baseline.js');
@@ -446,7 +446,7 @@ try {
 }
 
 // ---------------------------------------------------------------- Version
-// --version prints the version and ITTEN's own commit, and runs nothing else
+// --version prints the version and Itten's own commit, and runs nothing else
 // (scripts/version-test.js).
 try {
   const { run: versionTest } = await import('./version-test.js');
@@ -631,7 +631,7 @@ try {
 
 // ---------------------------------------------------------- Finding format
 // finding/1 (schema/finding.schema.json), the contract every specialist
-// writes, and ITTEN's extension (schema/finding-itten.schema.json). The
+// writes, and Itten's extension (schema/finding-itten.schema.json). The
 // schemas must reject what they should; every finding in every fixture
 // report written by this run must pass both; and the flat view the
 // inspector reads (inspector/finding.js) must give back what was written.
@@ -685,7 +685,7 @@ try {
   const walk = (d) => { for (const n of readdirSync(d, { withFileTypes: true })) { const p = join(d, n.name); if (n.isDirectory()) walk(p); else if (n.name === 'report.json' && statSync(p).mtimeMs >= STARTED) reports.push(p); } };
   if (existsSync(join(ROOT, 'dist', 'fixtures'))) walk(join(ROOT, 'dist', 'fixtures'));
   // The report envelope, report/1: a refused report must give a reason, and so
-  // must a partial one; ITTEN's own refused report must pass.
+  // must a partial one; Itten's own refused report must pass.
   const rerr = (r) => validate(envelope, r);
   if (rerr(refusedReport('http://127.0.0.1/', 'the page could not be reached')).length) fail('Finding format', `ITTEN's refused report does not pass report/1: ${rerr(refusedReport('http://127.0.0.1/', 'x')).join('; ')}`);
   const bare = { schema: 'report/1', specialist: 'itten', version: '0', findings: [] };

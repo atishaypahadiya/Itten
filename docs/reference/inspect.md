@@ -14,7 +14,7 @@ An unknown flag, or a flag without its value, exits 64 and runs nothing. There i
 
 | Flag | Kind | Default | Description | Described in |
 |---|---|---|---|---|
-| `--version` | switch |  | Prints `itten <version> <commit SHA>` and exits 0, running nothing else. Adds `(with uncommitted changes)` when a tracked file differs from the commit; prints `commit unknown` for a copy of ITTEN that is not its own git checkout, except the Agent Skill installed with `gh skill install`, which prints the ref it was installed at and the repository. | docs/CONTRACT.md, Invocation |
+| `--version` | switch |  | Prints `itten <version> <commit SHA>` and exits 0, running nothing else. Adds `(with uncommitted changes)` when a tracked file differs from the commit; prints `commit unknown` for a copy of Itten that is not its own git checkout, except the Agent Skill installed with `gh skill install`, which prints the ref it was installed at and the repository. | docs/CONTRACT.md, Invocation |
 | `--validate` | takes a value |  | Only validate a system file against `schema/system.schema.json`. | protocol/04-inspect.md, Run it |
 | `--system` | takes a value | none | The project's system file (`schema/system.schema.json`). Without one, values are judged against each other (distinct-value mode), not against a scale. | docs/CONTRACT.md, Invocation |
 | `--out` | takes a value | `itten-report`, in the working directory | Where the report is written. | docs/CONTRACT.md, Invocation |

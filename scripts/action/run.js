@@ -1,4 +1,4 @@
-// The ITTEN action's main step: get the page, inspect each page, compare with
+// The Itten action's main step: get the page, inspect each page, compare with
 // the project's baseline, and write summary.json for the report step.
 // Settings come from the environment (action.yml maps its inputs to ITTEN_*).
 // It exits 0 even when findings fail the run, so the report and the artifact

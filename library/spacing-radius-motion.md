@@ -6,7 +6,7 @@ These three come from the rules in `reference/` with almost no new invention. Th
 
 ## Spacing
 
-ITTEN adopts the closed 4-point scale from LAY-05 unchanged: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96. On the web, 1 pt is treated as 1 CSS px, which is how Apple's point values are normally carried to the web.
+Itten adopts the closed 4-point scale from LAY-05 unchanged: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96. On the web, 1 pt is treated as 1 CSS px, which is how Apple's point values are normally carried to the web.
 
 | Token | Value | Typical use |
 |---|---|---|
@@ -48,13 +48,13 @@ The set is spaced in steps of 8, which is a spacing token (`space.2`). So every 
 
 The inspector checks nested radii on the rendered page (`protocol/03-craft.md`). Where padding differs by axis, SHP-01 says to use the larger padding.
 
-Shape follows function (SHP-03): capsules for discrete controls, rounded rectangles for containers, square corners for content that runs to the edge. ITTEN uses circular corners only. CSS `corner-shape: squircle` exists in some browsers, but superellipse corners are on the owner's list of patterns to avoid, and SHP-01's arithmetic is defined for circular arcs.
+Shape follows function (SHP-03): capsules for discrete controls, rounded rectangles for containers, square corners for content that runs to the edge. Itten uses circular corners only. CSS `corner-shape: squircle` exists in some browsers, but superellipse corners are on the owner's list of patterns to avoid, and SHP-01's arithmetic is defined for circular arcs.
 
 ## Motion
 
 ### Durations
 
-MOT-07 says duration follows distance and size. ITTEN has four steps:
+MOT-07 says duration follows distance and size. Itten has four steps:
 
 | Token | Value | Use | Basis |
 |---|---|---|---|

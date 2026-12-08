@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// What one ITTEN version finds that another does not, on the same build of the same pages: for each mode and
+// What one Itten version finds that another does not, on the same build of the same pages: for each mode and
 // page, the findings version B reports that version A does not (new), the ones A reported that B does not
 // (gone), and the ones whose severity changed. Findings are matched as a baseline is: by fingerprint, then by
 // the same check on the same elements, so a fingerprint that holds measured values still matches.

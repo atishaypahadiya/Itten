@@ -1,4 +1,4 @@
-// The rules ITTEN defines, by ID: every "### XXX-00 · Title" heading in
+// The rules Itten defines, by ID: every "### XXX-00 · Title" heading in
 // protocol/ and reference/.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';

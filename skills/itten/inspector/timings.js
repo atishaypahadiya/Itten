@@ -1,5 +1,5 @@
 // How long each kind of job took, kept between runs to estimate the next
-// one. The file is dist/timings.json in ITTEN's folder (git ignores dist/),
+// one. The file is dist/timings.json in Itten's folder (git ignores dist/),
 // or ITTEN_TIMINGS. Per page and per kind of job, the last 20 times in
 // seconds; an estimate is their median, then the median for that kind on
 // any page, then a fixed guess.

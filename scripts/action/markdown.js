@@ -1,4 +1,4 @@
-// The ITTEN action's summary as Markdown: for the job summary and for the one
+// The Itten action's summary as Markdown: for the job summary and for the one
 // comment it keeps on a pull request. Plain text and tables, nothing more.
 
 import { groupInfo, place } from '../../inspector/group.js';

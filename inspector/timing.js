@@ -1,5 +1,5 @@
 // When a timing-based finding counts (docs/CONTRACT.md, "Timing findings").
-// The rule is shared with KERCKHOFFS and ERLANG. ITTEN's timed verdicts are
+// The rule is shared with Kerckhoffs and Erlang. Itten's timed verdicts are
 // absolute: one measurement against a fixed limit. Such a verdict keeps the
 // environment gate, because steady load biases every measurement the same
 // way and does not show as spread: the 1-minute load average must be below

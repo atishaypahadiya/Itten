@@ -19,7 +19,7 @@ import { readArgs, bad as badUsage } from '../inspector/usage.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SCHEMA = JSON.parse(readFileSync(join(ROOT, 'schema', 'overrides.schema.json'), 'utf8'));
 
-// Schema errors, then what a schema cannot say: the rule exists in ITTEN, and
+// Schema errors, then what a schema cannot say: the rule exists in Itten, and
 // the date is a real day that has happened.
 export function validateOverrides(data) {
   const errors = validate(SCHEMA, data);

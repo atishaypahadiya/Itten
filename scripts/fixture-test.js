@@ -5,7 +5,7 @@
 // same way without a system file (distinct-value mode).
 // Usage: node scripts/fixture-test.js [--full]   (--full: the 41-width sweep instead of four widths)
 //        node scripts/fixture-test.js --from <report dir> [--from <report dir>]
-//          scores reports the ITTEN action wrote (its summary.json and one
+//          scores reports the Itten action wrote (its summary.json and one
 //          folder per page) instead of running the inspector; the self-test
 //          workflow uses this to check the action against the fixtures.
 // Exports run() for scripts/check.js.

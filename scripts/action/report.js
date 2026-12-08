@@ -1,4 +1,4 @@
-// The ITTEN action's report step: writes the job summary and, on a pull
+// The Itten action's report step: writes the job summary and, on a pull
 // request, keeps one comment up to date. The comment carries a hidden marker
 // with the action's name; an existing comment with that marker is edited, so
 // re-runs and new pushes never add a second one.

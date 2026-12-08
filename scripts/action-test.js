@@ -1,4 +1,4 @@
-// Tests the ITTEN action's parts that run without a browser: the baseline
+// Tests the Itten action's parts that run without a browser: the baseline
 // comparison and the fail-on gate, page addressing, the static server, the
 // Markdown and the report's text (grouped notes in document order, broken
 // words at every width), and the pull request comment against a local stand-in for the

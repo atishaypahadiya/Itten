@@ -16,14 +16,14 @@ const SEVERITY = ['error', 'warning', 'info'];
 
 export const pageKey = (url) => { const u = new URL(url); return u.pathname + u.search; };
 
-// A baseline is read whichever ITTEN wrote it: the file --write-baseline
+// A baseline is read whichever Itten wrote it: the file --write-baseline
 // writes (entries of fingerprint, check, severity, message and selectors, the
 // same before and after finding/1), entries that hold report findings (flat,
 // in "issues", or finding/1), or a report.json itself (report/1, or flat from
 // before 0.3.5), taken as the baseline of its one page. Findings are matched
 // by fingerprint. An entry says which version its fingerprints are
 // ("fingerprints": "fp/2"); one that does not is fp/1 and is re-keyed as it
-// is compared, so a project upgrading ITTEN keeps its baseline.
+// is compared, so a project upgrading Itten keeps its baseline.
 export function readBaseline(path) {
   if (!path || !existsSync(path)) return null;
   const b = JSON.parse(readFileSync(path, 'utf8'));

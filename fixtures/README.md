@@ -102,7 +102,7 @@ node scripts/fixture-test.js --full   # 41 widths, about 20 minutes
 
 ### Expected rows
 
-A fixture can also list a finding that both pages have, under `expected` in `defects.json`. It is not a defect: the twin keeps it. An expected row must be reported on the page and on its twin, as info; its findings are then set aside and count as neither a catch nor a false positive. A row reported on one page only, or as a warning or an error, fails the fixture test. Every clean twin must exit 0: complete, with no error and no warning. The rule is shared with KERCKHOFFS and ERLANG.
+A fixture can also list a finding that both pages have, under `expected` in `defects.json`. It is not a defect: the twin keeps it. An expected row must be reported on the page and on its twin, as info; its findings are then set aside and count as neither a catch nor a false positive. A row reported on one page only, or as a warning or an error, fails the fixture test. Every clean twin must exit 0: complete, with no error and no warning. The rule is shared with Kerckhoffs and Erlang.
 
 The rule has a pair of its own, `expected.html` and `expected-clean.html`, listed in `expected.json` and run by `scripts/expected-test.js`. The pairs above have no expected row, so they stay as `itten-baseline.json` holds them.
 

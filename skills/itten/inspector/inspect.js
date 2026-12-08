@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ITTEN inspector. Measures a rendered page up close, against the project's
+// Itten inspector. Measures a rendered page up close, against the project's
 // system file when one is given, and writes report.json, report.html and
 // zoomed crops. See protocol/04-inspect.md.
 //

@@ -356,4 +356,4 @@ Accessed 15 November 2026.
 - WebAIM, contrast over images and gradients: https://webaim.org/articles/contrast/
 - W3C, Media Queries Level 5 (`prefers-reduced-motion`): https://www.w3.org/TR/mediaqueries-5/
 - Playwright, `reducedMotion` emulation: https://playwright.dev/docs/api/class-browser#browser-new-context
-- ITTEN rules cited: `reference/ui/` (LAY, TYP, COL, SHP, MOT) and `reference/ux/` (INT, FBK); stroke formula in `library/icons.md`.
+- Itten rules cited: `reference/ui/` (LAY, TYP, COL, SHP, MOT) and `reference/ux/` (INT, FBK); stroke formula in `library/icons.md`.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/atishaypahadiya/itten/schema/finding-itten.schema.json",
-  "title": "finding/1, ITTEN's extension",
-  "description": "The \"itten\" object of a finding/1 that ITTEN wrote: its own fields, beside the core in schema/finding.schema.json.",
+  "title": "finding/1, Itten's extension",
+  "description": "The \"itten\" object of a finding/1 that Itten wrote: its own fields, beside the core in schema/finding.schema.json.",
   "type": "object",
   "required": [
     "id",
@@ -113,7 +113,7 @@
     },
     "elements": {
       "type": "array",
-      "description": "Per element of where.elements, in the same order: ITTEN's own fields, or null.",
+      "description": "Per element of where.elements, in the same order: Itten's own fields, or null.",
       "items": {
         "type": [
           "object",

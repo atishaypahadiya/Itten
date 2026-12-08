@@ -31,7 +31,7 @@ Sources: [S17]
 
 **Strength** follows RFC 2119: **MUST** (violations are defects), **SHOULD** (deviate only with a recorded reason), **MAY** (an option worth considering).
 
-**Evidence** states what kind of authority stands behind a rule. The vocabulary is shared by ITTEN, KERCKHOFFS and ERLANG, so a level means the same in every specialist's rules and findings; each specialist uses the levels that apply to it.
+**Evidence** states what kind of authority stands behind a rule. The vocabulary is shared by Itten, Kerckhoffs and Erlang, so a level means the same in every specialist's rules and findings; each specialist uses the levels that apply to it.
 
 | Level | Meaning | Changes when |
 |---|---|---|
@@ -44,7 +44,7 @@ Sources: [S17]
 | `taste` | A stated preference of this repository's owner. | The owner changes their mind. |
 | `observed` | Measured by the set's own tools, on its fixtures or the owner's services, with the run cited. | A later run measures otherwise. |
 
-ITTEN's rules use `standard` (WCAG 2.2), `platform` (chiefly Apple's HIG, revised each June), `research` (perception and HCI studies), `craft` and `taste`. A rule's level was set before the vocabulary was shared and is unchanged by it.
+Itten's rules use `standard` (WCAG 2.2), `platform` (chiefly Apple's HIG, revised each June), `research` (perception and HCI studies), `craft` and `taste`. A rule's level was set before the vocabulary was shared and is unchanged by it.
 
 Rule identifiers are stable. A retired rule keeps its number and is marked retired.
 
