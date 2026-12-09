@@ -54,18 +54,23 @@ export function render(data, source = 'itten.overrides.json') {
     o.itten,
   ].map(cell));
   return [
-    '# ITTEN overrides',
+    '# Itten overrides',
     '',
-    `Every departure from this project's system or from an ITTEN rule, with its reason. Rendered from \`${source}\` by \`node itten/scripts/overrides.js render\`; edit that file, not this one.`,
+    `Every departure from this project's system or from an Itten rule, with its reason. Rendered from \`${source}\` by \`node itten/scripts/overrides.js render\`; edit that file, not this one.`,
     '',
     ...(rows.length ? [
-      '| Date | Where | Rule | Check | System value | Used instead | Reason | Floors still met | ITTEN |',
+      '| Date | Where | Rule | Check | System value | Used instead | Reason | Floors still met | Itten |',
       '|---|---|---|---|---|---|---|---|---|',
       ...rows.map((r) => `| ${r.join(' | ')} |`),
     ] : ['No overrides.']),
     '',
   ].join('\n');
 }
+
+// Up to 0.5.0 the page spelled the name ITTEN. A page rendered then still
+// passes until it is rendered again, so a project's check does not fail on
+// an upgrade alone.
+export const oldSpelling = (page) => page.replace('# Itten overrides', '# ITTEN overrides').replace('or from an Itten rule,', 'or from an ITTEN rule,').replace('| Floors still met | Itten |', '| Floors still met | ITTEN |');
 
 // For the action and for scripts/check.js: is the record valid, and is the
 // rendered page up to date?
@@ -74,7 +79,8 @@ export function checkFiles(json, md) {
   if (errors.length) return { ok: false, errors, count: data?.overrides?.length ?? 0 };
   const want = render(data, basename(json));
   if (!existsSync(md)) return { ok: false, errors: [`${md} is missing; run node itten/scripts/overrides.js render`], count: data.overrides.length };
-  if (readFileSync(md, 'utf8') !== want) return { ok: false, errors: [`${md} is out of date with ${json}; run node itten/scripts/overrides.js render`], count: data.overrides.length };
+  const have = readFileSync(md, 'utf8');
+  if (have !== want && have !== oldSpelling(want)) return { ok: false, errors: [`${md} is out of date with ${json}; run node itten/scripts/overrides.js render`], count: data.overrides.length };
   return { ok: true, errors: [], count: data.overrides.length };
 }
 

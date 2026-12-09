@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/system.schema.json",
-  "name": "ITTEN fixtures",
+  "name": "Itten fixtures",
   "version": "1",
   "source": { "teardown": "fixtures/README.md" },
   "spacing": { "scale": [4, 8, 12, 16, 24, 32, 40, 48, 64, 96], "fluid": [{ "name": "inset", "min": 16, "max": 48, "minWidth": 320, "maxWidth": 1120 }], "groupRatioMin": 2 },

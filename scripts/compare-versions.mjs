@@ -32,7 +32,7 @@ const unreliable = (m) => m?.timing === 'unreliable';
 
 // The comparison as Markdown, and the crops it links: [from, to] pairs, `to` relative to the output directory.
 export function compareVersions(dir, { a, b }) {
-  const out = [`# ITTEN ${a} against ${b}`, ''];
+  const out = [`# Itten ${a} against ${b}`, ''];
   const copies = [];
   let sameBuild = true;
   const modes = [...new Set([...dirs(join(dir, a)), ...dirs(join(dir, b))])];

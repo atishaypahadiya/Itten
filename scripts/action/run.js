@@ -186,7 +186,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.
   writeFileSync(join(dir, 'summary.json'), JSON.stringify(summary, null, 2));
   const outputs = { 'report-dir': dir, errors: summary.totals.error, warnings: summary.totals.warning, info: summary.totals.info, new: summary.totals.new, fixed: summary.totals.fixed, failing: summary.totals.failing, problems: summary.problems.length };
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(outputs).map(([k, v]) => `${k}=${v}\n`).join(''));
-  for (const p of summary.problems) console.log(`::error title=ITTEN::${p}`);
+  for (const p of summary.problems) console.log(`::error title=Itten::${p}`);
   console.log(`\n${summary.pages.length} page(s): ${summary.totals.error} errors, ${summary.totals.warning} warnings, ${summary.totals.info} info; ${summary.totals.failing} failing at fail-on ${summary.failOn ?? 'errors'}.`);
   process.exit(0);
 }

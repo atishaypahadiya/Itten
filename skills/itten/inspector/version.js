@@ -35,6 +35,6 @@ export function versionLine(root = ROOT) {
   const c = commitOf(root);
   const skill = c ? null : installedFrom(root);
   if (skill) return `itten ${version} ${skill.ref} (skill installed from ${skill.repo})`;
-  if (!c) return `itten ${version} (commit unknown: not a git checkout of ITTEN)`;
+  if (!c) return `itten ${version} (commit unknown: not a git checkout of Itten)`;
   return `itten ${version} ${c.sha}${c.modified ? ' (with uncommitted changes)' : ''}`;
 }

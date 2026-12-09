@@ -7,9 +7,7 @@
 //    tracked prose file (the full-sentences rule on the hand-written pages
 //    only): README.md, ROADMAP.md, CHANGELOG.md, ITTEN.md, docs/
 //    (but docs/reference/), reference/, protocol/, library/, research/,
-//    patterns/ and skills/itten/SKILL.md. research/telemetry.md is left out:
-//    scripts/telemetry.js writes it, as scripts/reference.js writes
-//    docs/reference/. Where
+//    patterns/ and skills/itten/SKILL.md. Where
 //    the local .itten-private-terms exists, its patterns are written first to
 //    .vale/styles/Itten/PrivateTerms.yml (ignored by git), so the names the
 //    public style does not carry are checked too; without it that rule is
@@ -40,7 +38,7 @@ const TOOLS = join(ROOT, 'scripts/docs');
 const BIN = join(TOOLS, 'bin');
 const PINNED = { vale: 'vale version 3.26.0', lychee: 'lychee 0.24.2' };
 const HAND = ['README.md', 'docs/tutorial.md', 'docs/evidence.md', ...readdirSync(join(ROOT, 'docs/explanation')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/explanation/${n}`)];
-const PROSE = spawnSync('git', ['ls-files', '-z', '--', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'ITTEN.md', 'docs/*.md', 'reference/*.md', 'protocol/*.md', 'library/*.md', 'research/*.md', 'patterns/*.md', 'skills/itten/SKILL.md'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\0').filter((f) => f && !f.startsWith('docs/reference/') && f !== 'research/telemetry.md');
+const PROSE = spawnSync('git', ['ls-files', '-z', '--', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'ITTEN.md', 'docs/*.md', 'reference/*.md', 'protocol/*.md', 'library/*.md', 'research/*.md', 'patterns/*.md', 'skills/itten/SKILL.md'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\0').filter((f) => f && !f.startsWith('docs/reference/'));
 if (!PROSE.includes('README.md')) { console.error('docs-lint.js: git ls-files did not list the prose files'); process.exit(1); }
 const ALL = [...HAND, ...readdirSync(join(ROOT, 'docs/reference')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/reference/${n}`)];
 const failed = [];

@@ -29,7 +29,7 @@ case "$(uname -s)" in
   *) cache="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" ;;
 esac
 
-echo "ITTEN setup installs:"
+echo "Itten setup installs:"
 echo "  1. npm packages pinned in $here/package-lock.json (Playwright ${pw:-?}), into $here/node_modules"
 echo "  2. the Chromium and WebKit builds Playwright ${pw:-?} pins, into $cache (about 600 MB together)"
 if [[ "$yes" != 1 ]]; then
@@ -50,4 +50,4 @@ npm ci --include=dev --ignore-scripts --no-audit --no-fund
 installed="$(node -p 'require("./node_modules/playwright/package.json").version')"
 [[ "$installed" == "$pw" ]] || { echo "setup: npm installed Playwright $installed, not the $pw the lockfile pins" >&2; exit 1; }
 ./node_modules/.bin/playwright install chromium webkit
-echo "ITTEN setup done: Playwright $installed, Chromium and WebKit."
+echo "Itten setup done: Playwright $installed, Chromium and WebKit."

@@ -57,7 +57,7 @@ export async function main() {
   const s = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { name: env('ITTEN_NAME', 'itten-report'), pages: [], problems: ['the inspection step did not write summary.json'] };
   // A shard measures and uploads; the merge job writes the report and the comment.
   if (s.shard) {
-    const text = `### ITTEN inspection, shard ${s.shard.i}/${s.shard.n}\n\n${s.problems?.length ? s.problems.map((p) => `- ${p}`).join('\n') : `Measured ${s.pages.map((p) => `${p.jobs} jobs of \`${p.page}\``).join(', ')}. The merge job combines the shards into the report and the pull request comment.`}\n`;
+    const text = `### Itten inspection, shard ${s.shard.i}/${s.shard.n}\n\n${s.problems?.length ? s.problems.map((p) => `- ${p}`).join('\n') : `Measured ${s.pages.map((p) => `${p.jobs} jobs of \`${p.page}\``).join(', ')}. The merge job combines the shards into the report and the pull request comment.`}\n`;
     if (env('GITHUB_STEP_SUMMARY')) appendFileSync(env('GITHUB_STEP_SUMMARY'), text);
     else console.log(text);
     return { action: 'skipped', why: 'a shard' };
@@ -75,7 +75,7 @@ export async function main() {
         result = await upsertComment(env('GITHUB_REPOSITORY'), pr.number, s.name, render(s, { artifactUrl, runUrl, forComment: true }));
       } catch (e) {
         result = { action: 'skipped', why: e.status === 403 || e.status === 404 ? 'the token cannot write comments here (it needs pull-requests: write)' : `the comment could not be written (${e.message})` };
-        console.log(`::warning title=ITTEN::No pull request comment: ${result.why}.`);
+        console.log(`::warning title=Itten::No pull request comment: ${result.why}.`);
       }
     }
     if (result.action === 'skipped') note = `No comment on the pull request: ${result.why}.`;

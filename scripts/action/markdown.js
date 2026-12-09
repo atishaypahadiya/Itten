@@ -33,7 +33,7 @@ const grouped = (pairs) => {
 export function render(s, { artifactUrl = '', runUrl = '', note = '', forComment = false, limit = 60000 } = {}) {
   const out = [];
   if (forComment) out.push(marker(s.name));
-  out.push('### ITTEN inspection', '');
+  out.push('### Itten inspection', '');
   if (s.problems?.length) {
     out.push('To fix before this check can pass:', '', ...s.problems.map((p) => `- ${clean(p)}`), '');
   }
@@ -94,7 +94,7 @@ export function render(s, { artifactUrl = '', runUrl = '', note = '', forComment
   const links = [artifactUrl && `[Full report and crops](${artifactUrl})`, runUrl && `[workflow run](${runUrl})`].filter(Boolean);
   if (links.length) out.push(links.join(' · ') + (s.wroteBaseline ? `. The artifact holds a new ${code('itten-baseline.json')}.` : '.'), '');
   if (note) out.push(note, '');
-  out.push(`ITTEN ${s.version ?? ''}`.trim());
+  out.push(`Itten ${s.version ?? ''}`.trim());
   let text = out.join('\n');
   if (text.length > limit) text = text.slice(0, limit - 200).replace(/\n[^\n]*$/, '') + '\n\nCut short; the full list is in the report.';
   return text;

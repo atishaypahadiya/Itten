@@ -30,7 +30,7 @@ export function readBaseline(path) {
   if (b && typeof b === 'object' && typeof b.pages !== 'object' && (Array.isArray(b.findings) || Array.isArray(b.issues)) && (b.subject ?? b.url)) {
     return { tool: 'itten-inspector', version: b.version, pages: { [pageKey(b.subject ?? b.url)]: entryFor(b) } };
   }
-  if (!b || typeof b !== 'object' || typeof b.pages !== 'object') throw new Error(`${path} is not an ITTEN baseline (no "pages")`);
+  if (!b || typeof b !== 'object' || typeof b.pages !== 'object') throw new Error(`${path} is not an Itten baseline (no "pages")`);
   return b;
 }
 
@@ -52,7 +52,7 @@ const entryFor = (report) => ({
 
 // Adds or replaces this page's entry; other pages' entries are kept.
 export function writeBaseline(path, report, key = pageKey(report.subject ?? report.url)) {
-  const b = readBaseline(path) ?? { tool: 'itten-inspector', note: 'Known findings per page. Written by inspect.js --write-baseline; compared by --baseline and the ITTEN action.', pages: {} };
+  const b = readBaseline(path) ?? { tool: 'itten-inspector', note: 'Known findings per page. Written by inspect.js --write-baseline; compared by --baseline and the Itten action.', pages: {} };
   b.version = report.version;
   b.pages[key] = entryFor(report);
   b.pages = Object.fromEntries(Object.entries(b.pages).sort(([a], [c]) => a.localeCompare(c)));

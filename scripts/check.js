@@ -206,6 +206,23 @@ try {
   const ex = join(ROOT, 'fixtures', 'overrides');
   const r = checkFiles(join(ex, 'itten.overrides.json'), join(ex, 'docs', 'itten-overrides.md'));
   for (const e of r.errors) fail('Overrides', `fixtures/overrides: ${e}`);
+  {
+    // A page rendered up to 0.5.0 spells the name ITTEN and must still pass; any other difference must not.
+    const { mkdtempSync, rmSync, mkdirSync, copyFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { oldSpelling } = await import('./overrides.js');
+    const dir = mkdtempSync(join(tmpdir(), 'itten-overrides-'));
+    try {
+      mkdirSync(join(dir, 'docs'));
+      copyFileSync(join(ex, 'itten.overrides.json'), join(dir, 'itten.overrides.json'));
+      const page = readFileSync(join(ex, 'docs', 'itten-overrides.md'), 'utf8');
+      if (oldSpelling(page) === page) fail('Overrides', 'the old spelling of the overrides page is the same as the new one');
+      writeFileSync(join(dir, 'docs', 'itten-overrides.md'), oldSpelling(page));
+      if (!checkFiles(join(dir, 'itten.overrides.json'), join(dir, 'docs', 'itten-overrides.md')).ok) fail('Overrides', 'a page rendered by 0.5.0, with the old spelling, fails the check');
+      writeFileSync(join(dir, 'docs', 'itten-overrides.md'), oldSpelling(page).replace('No overrides.', 'None.').replace('| Floors still met |', '| Floors met |'));
+      if (checkFiles(join(dir, 'itten.overrides.json'), join(dir, 'docs', 'itten-overrides.md')).ok) fail('Overrides', 'a page in the old spelling that differs in anything else passes the check');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
   const listed = SCHEMA.$defs.override.properties.check.enum;
   if (JSON.stringify([...listed].sort()) !== JSON.stringify(Object.keys(CHECKS).sort())) fail('Overrides', 'the check names in schema/overrides.schema.json differ from the inspector\'s checks');
   const good = JSON.parse(readFileSync(join(ex, 'itten.overrides.json'), 'utf8')).overrides[0];
@@ -229,7 +246,7 @@ try {
   const t = collect(dirSource(join(ROOT, 'fixtures', 'telemetry'), 'test'), 3);
   if (t.flagged.map((f) => f.rule).join() !== 'CRF-16') fail('Telemetry', `expected CRF-16 flagged and nothing else, got ${t.flagged.map((f) => f.rule).join(', ') || 'nothing'}`);
   if (t.invalid.map((x) => x.repo).join() !== 'test/delta') fail('Telemetry', 'expected test/delta, and only it, to be rejected as invalid');
-  if (t.projects.some((p) => p.repo === 'test/epsilon')) fail('Telemetry', 'read the overrides of a repository without ITTEN');
+  if (t.projects.some((p) => p.repo === 'test/epsilon')) fail('Telemetry', 'read the overrides of a repository without Itten');
   if (t.rules.find((x) => x.rule === 'LAY-10')?.projects.length !== 2) fail('Telemetry', 'LAY-10 should count two projects');
   if (t.forks.map((x) => x.repo).join() !== 'test/theta' || t.projects.some((p) => p.repo === 'test/theta') || t.rules.some((x) => x.projects.includes('test/theta'))) fail('Telemetry', 'counted the fork test/theta, or did not list it as a fork');
   try { ghSource('test').read('test/x', 'package.json'); fail('Telemetry', 'the GitHub source read a file other than .gitmodules and itten.overrides.json'); } catch { /* refused, as it should */ }
@@ -687,7 +704,7 @@ try {
   // The report envelope, report/1: a refused report must give a reason, and so
   // must a partial one; Itten's own refused report must pass.
   const rerr = (r) => validate(envelope, r);
-  if (rerr(refusedReport('http://127.0.0.1/', 'the page could not be reached')).length) fail('Finding format', `ITTEN's refused report does not pass report/1: ${rerr(refusedReport('http://127.0.0.1/', 'x')).join('; ')}`);
+  if (rerr(refusedReport('http://127.0.0.1/', 'the page could not be reached')).length) fail('Finding format', `Itten's refused report does not pass report/1: ${rerr(refusedReport('http://127.0.0.1/', 'x')).join('; ')}`);
   const bare = { schema: 'report/1', specialist: 'itten', version: '0', findings: [] };
   for (const [what, r] of [['a refused report without a reason', { ...bare, status: 'refused' }], ['a partial report without a reason', { ...bare, status: 'partial' }], ['a status outside the three', { ...bare, status: 'clean' }], ['a report whose finding is not a finding/1', { ...bare, status: 'complete', findings: [{ check: 'x' }] }]]) {
     if (!rerr(r).length) fail('Finding format', `report/1 accepts ${what}`);

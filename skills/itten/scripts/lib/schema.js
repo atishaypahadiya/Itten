@@ -3,7 +3,7 @@
 // Supported: type, required, properties, additionalProperties, items,
 // minItems, maxItems, enum, minimum, maximum, exclusiveMinimum, minLength,
 // minProperties, propertyNames, pattern, oneOf, anyOf, uniqueItems, $ref (local #/..., or another
-// schema given to register(), by its $id or a path relative to this one's), and one Itten keyword:
+// schema given to register(), by its $id or a path relative to this one's), and one ITTEN keyword:
 // "ascending": true, which requires a number array in ascending order with
 // no repeats.
 

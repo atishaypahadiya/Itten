@@ -2,6 +2,29 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
+## 0.5.1 · 8 December 2026
+
+Everything Itten prints writes its name as Itten. Nothing it measures, fingerprints or exits with changes.
+
+Changed:
+
+- The action's annotations are titled `Itten`: `::error title=Itten::` and `::warning title=Itten::`. Before, `ITTEN`.
+- The pull request comment and the job summary are headed `### Itten inspection` (`### Itten inspection, shard i/n` for a shard) and end with `Itten <version>`. The comment is still found by its hidden marker, which does not change, so a comment written by 0.5.0 is edited in place.
+- Error messages: `<file> is not an Itten baseline` and `shard i/n was written by Itten <version>`.
+- `--version` on a copy of Itten that is not its own git checkout ends `(commit unknown: not a git checkout of Itten)`.
+- The skill's setup prints `Itten setup installs:` and `Itten setup done: …`.
+- The overrides page that `scripts/overrides.js render` writes is headed `# Itten overrides` and its last column is `Itten`. A page rendered by 0.5.0 or earlier still passes `overrides.js check` and the action's check; it takes the new spelling when it is rendered again.
+- The telemetry report and its console line, and the heading of the version comparison (`# Itten <a> against <b>`).
+- A new baseline's note ends "the Itten action". A baseline that exists keeps its note when it is written again.
+
+Baselines: nothing moves. Every finding keeps its fingerprint (`fp/2`), since none of the changed text is part of one, and a baseline written by 0.5.0 compares as it did.
+
+Exit codes: nothing moves.
+
+Contract: nothing moves. `finding/1` and `report/1` are byte for byte as released in 0.3.5 (commit f79c18f), where Kerckhoffs and Erlang pin them: `schema/finding.schema.json`'s description and a comment in `scripts/lib/schema.js` had been reworded on main after 0.5.0 and are restored. No tool id, enum value or field name changes.
+
+Upgrading from 0.5.0: a workflow, script or filter that matches `ITTEN` in Itten's output (`title=ITTEN`, `ITTEN inspection`) needs the new spelling. Nothing else does.
+
 ## 0.5.0 · 20 November 2026
 
 Itten as an Agent Skill, a fast tier, `itten fix`, work packets, mutation testing, and the rules shared with Kerckhoffs and Erlang. 0.4 was never released on its own: its three parts (the skill, the fast tier, `itten fix`) are in this release. The board, the set skill and "Part of a set" are not; they moved to 0.5.x (`ROADMAP.md`).

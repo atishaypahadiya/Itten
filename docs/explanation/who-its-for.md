@@ -1,6 +1,6 @@
 # Who it's for
 
-Itten 0.5.0 serves two kinds of reader. For each, this page says what it does today and what the [roadmap](../../ROADMAP.md) has next.
+Itten 0.5.1 serves two kinds of reader. For each, this page says what it does today and what the [roadmap](../../ROADMAP.md) has next.
 
 ## A person or a coding agent building a site to a brief
 

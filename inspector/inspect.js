@@ -1758,7 +1758,7 @@ function readShards(dirs, url) {
   const plan = shards[0].plan;
   const results = new Array(plan.jobs.length);
   for (const s of shards) {
-    if (s.version !== VERSION) throw new Error(`shard ${s.shard.i}/${s.shard.n} was written by ITTEN ${s.version}, not ${VERSION}`);
+    if (s.version !== VERSION) throw new Error(`shard ${s.shard.i}/${s.shard.n} was written by Itten ${s.version}, not ${VERSION}`);
     if (JSON.stringify(s.plan.jobs) !== JSON.stringify(plan.jobs)) throw new Error(`shard ${s.shard.i}/${s.shard.n} planned other jobs than shard ${shards[0].shard.i}/${shards[0].shard.n}: run every shard with the same options on the same page`);
     if (timingKey(s.url) !== timingKey(url)) throw new Error(`shard ${s.shard.i}/${s.shard.n} inspected ${s.url}, not ${url}`);
     for (const [i, r] of Object.entries(s.results)) {
