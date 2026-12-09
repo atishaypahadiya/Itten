@@ -13,7 +13,13 @@
 //   75  temporarily blocked: nothing was judged, and trying again may work
 //       (the server gave no answer, reset, or answered 5xx)
 // Precedence: 70, then 1, then 75, then 3.
+// A file named on the command line is read before any work starts: one
+// that is missing, unreadable or the wrong kind, or an --out path that
+// cannot be written, is bad input (64), and nothing is written.
 // Errors and warnings fail a run; info never does.
+
+import { readFileSync, statSync, accessSync, constants } from 'node:fs';
+import { resolve, dirname } from 'node:path';
 
 export const EXIT = { ok: 0, failing: 1, refused: 2, partial: 3, usage: 64, input: 64, internal: 70, blocked: 75 };
 
@@ -63,3 +69,60 @@ export function bad(spec, message) {
   if (spec.usage) console.error(`Usage: ${spec.usage}`);
   process.exit(EXIT.usage);
 }
+
+// Bad input: one line, naming the file and what is wrong; no usage line,
+// since the command was spelled right.
+export function badInput(spec, message) {
+  console.error(`${spec.name ?? 'itten'}: ${message}`);
+  process.exit(EXIT.input);
+}
+
+const unreadable = (e) => ({ ENOENT: 'does not exist', ENOTDIR: 'does not exist', EACCES: 'cannot be read (permission denied)', EPERM: 'cannot be read (permission denied)', EISDIR: 'is a folder, not a file' })[e.code] ?? `cannot be read (${e.code ?? e.message})`;
+
+// A text file the flag `label` names; `kind` is what it should hold.
+export function inputText(spec, label, path, kind = 'text') {
+  let bytes;
+  try { bytes = readFileSync(path); } catch (e) { badInput(spec, `${label} ${path} ${unreadable(e)}`); }
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { text = null; }
+  if (text === null || text.includes('\0')) badInput(spec, `${label} ${path} is a binary file, not ${kind}`);
+  return text;
+}
+
+export function inputJSON(spec, label, path) {
+  const text = inputText(spec, label, path, 'JSON');
+  try { return JSON.parse(text); } catch { badInput(spec, `${label} ${path} is not JSON`); }
+}
+
+export function inputFolder(spec, label, path) {
+  let st;
+  try { st = statSync(path); } catch (e) { badInput(spec, `${label} ${path} ${e.code === 'ENOENT' || e.code === 'ENOTDIR' ? 'does not exist' : unreadable(e)}`); }
+  if (!st.isDirectory()) badInput(spec, `${label} ${path} is a file, not a folder`);
+  try { accessSync(path, constants.R_OK | constants.X_OK); } catch { badInput(spec, `${label} ${path} cannot be read (permission denied)`); }
+}
+
+// An output path, checked without writing anything: what is there must be
+// the right kind and writable, or else the nearest folder that exists must
+// take new entries.
+export function outputPath(spec, label, path, { folder = true } = {}) {
+  const full = resolve(path);
+  let st = null;
+  try { st = statSync(full); } catch (e) { if (e.code !== 'ENOENT' && e.code !== 'ENOTDIR') badInput(spec, `${label} ${path} cannot be written (${e.code})`); }
+  if (st) {
+    if (folder && !st.isDirectory()) badInput(spec, `${label} ${path} is a file, not a folder`);
+    if (!folder && st.isDirectory()) badInput(spec, `${label} ${path} is a folder, not a file`);
+    try { accessSync(full, constants.W_OK | (folder ? constants.X_OK : 0)); } catch { badInput(spec, `${label} ${path} cannot be written (permission denied)`); }
+    return;
+  }
+  let up = dirname(full);
+  for (;;) {
+    try { st = statSync(up); break; } catch { if (dirname(up) === up) badInput(spec, `${label} ${path} cannot be written`); up = dirname(up); }
+  }
+  if (!st.isDirectory()) badInput(spec, `${label} ${path} cannot be written: ${up} is a file`);
+  try { accessSync(up, constants.W_OK | constants.X_OK); } catch { badInput(spec, `${label} ${path} cannot be written: ${up} is not writable`); }
+}
+
+// A file that cannot be written once the run has finished is still a
+// failure inside the run (70), but Node's own one-line message says all
+// there is to say; any other failure keeps its stack.
+export const failureText = (spec, e) => (e && typeof e.code === 'string' && e.syscall && e.path ? `${spec.name ?? 'itten'}: ${e.message}` : String(e?.stack || e));

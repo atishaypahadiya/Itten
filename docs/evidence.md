@@ -94,7 +94,8 @@ CI does not repeat this comparison; the `Compare versions` workflow runs it when
 | Frozen captures | The local check | On a page that draws WebGL every frame, a step runs out of its limit, a crop names no frame, or two crops held at the same frame differ. |
 | Timing | The local check | A timing finding counts on a loaded machine, on a software renderer, or when it was over its limit in only some of three measurements. |
 | Timing lock | The local check | The lock is held outside the timed phases, missing in one, left after a run or a signal, or a live lock is deleted. |
+| Bad input | CI, every push and pull request; `npm test` | A file or folder named on the command line that is missing, unreadable or the wrong kind, or an `--out` that can't be written, exits anything but 64 in one line, or the command writes anything first. |
 | Exit codes | The local check | A command runs on a flag it does not know, or an exit code is not the shared one for its report. |
 | Mutation sample | The local check | A mutant of the sample is missed, the clean page reports something, or a mutant that changes nothing counts as caught. |
 
-The local check is `npm run check`. It has more parts than this table; the head of `scripts/check.js` lists them all. There are <!--n:test-scripts-->28<!--/n--> test scripts in `scripts/`.
+The local check is `npm run check`. The Full check workflow runs it in CI on every `v*` tag, in three parts side by side, except the timing test and the frozen captures, which need a GPU. It has more parts than this table; the head of `scripts/check.js` lists them all. There are <!--n:test-scripts-->29<!--/n--> test scripts in `scripts/`.

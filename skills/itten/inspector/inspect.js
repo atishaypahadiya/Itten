@@ -12,7 +12,7 @@
 //   node itten/inspector/inspect.js --validate itten.system.json
 //   node itten/inspector/inspect.js --version
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, renameSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, renameSync, realpathSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platform, release, cpus, totalmem, loadavg } from 'node:os';
@@ -21,12 +21,12 @@ import { typography } from './typography.js';
 import { motionInit, motionReport, benchmarkIndex } from './motion.js';
 import { decodePng, encodePng, upscale, outline } from './png.js';
 import { renderHtml } from './report-html.js';
-import { readBaseline, writeBaseline, compare, failing } from './baseline.js';
+import { readBaseline, asBaseline, writeBaseline, compare, failing } from './baseline.js';
 import { container } from './group.js';
 import { toFinding, pagePath, REPORT } from './finding.js';
 import { readTimings, writeTimings, estimate, record as recordTime, makespan, duration, timingKey } from './timings.js';
 import { take as takeLock } from './lock.js';
-import { readArgs, bad, exitCode, EXIT } from './usage.js';
+import { readArgs, bad, badInput, inputJSON, inputFolder, outputPath, failureText, exitCode, EXIT } from './usage.js';
 import { timedIn, judge, environmentCauses, isSoftware, RUNS } from './timing.js';
 import { validate } from '../scripts/lib/schema.js';
 import { versionLine } from './version.js';
@@ -127,8 +127,19 @@ export const FAST_CHECKS = [...new Set(['spacing-scale', 'type-scale', 'near-mis
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong', '-apple-system', 'blinkmacsystemfont']);
 const PLATFORM_UI = /^(segoe ui|roboto|helvetica neue|helvetica|arial|ubuntu|oxygen|oxygen-sans|cantarell|fira sans|droid sans|noto sans|open sans|sf pro( text| display)?|san francisco|liberation sans)$/i;
 
+// The WebGL renderer the page's browser draws with, run in the page.
+export const webglRenderer = () => {
+  const gl = document.createElement('canvas').getContext('webgl');
+  const e = gl?.getExtension('WEBGL_debug_renderer_info');
+  return gl ? (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : null;
+};
+
 export function loadSystem(path) {
   const system = JSON.parse(readFileSync(path, 'utf8'));
+  return { system, errors: systemErrors(system) };
+}
+
+export function systemErrors(system) {
   const errors = validate(SCHEMA, system);
   // Relations the schema cannot express.
   (system?.type?.scale || []).forEach((st, i) => {
@@ -136,7 +147,7 @@ export function loadSystem(path) {
     if (f && !(f.min < f.max)) errors.push(`.type.scale[${i}].fluid: min must be smaller than max`);
     if (f && !(f.minWidth < f.maxWidth)) errors.push(`.type.scale[${i}].fluid: minWidth must be smaller than maxWidth`);
   });
-  return { system, errors };
+  return errors;
 }
 
 // ------------------------------------------------------------- colour maths
@@ -783,11 +794,7 @@ async function inspectRun(url, o = {}) {
     slowed = await calibrate(bench, cdp, o.slowTo);
   }
   const T = settleTiming(slowed ? slowed.slowedIndex : await within(TIMEOUTS.check * 1000, 'the benchmark', async () => Math.max(await bench.evaluate(benchmarkIndex), await bench.evaluate(benchmarkIndex))).catch((e) => { unlock(); throw e; }));
-  tenv.renderer = await bench.evaluate(() => {
-    const gl = document.createElement('canvas').getContext('webgl');
-    const e = gl?.getExtension('WEBGL_debug_renderer_info');
-    return gl ? (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : null;
-  }).catch(() => null);
+  tenv.renderer = await bench.evaluate(webglRenderer).catch(() => null);
   await bench.close();
   benchDone({ others: browser.contexts().length });
   took.push(['bench', (Date.now() - t0) / 1000]);
@@ -2951,7 +2958,9 @@ if (startedAsCommand()) {
   // Before anything else, and whatever follows it: --version runs nothing.
   if (args.version !== undefined) { console.log(versionLine()); process.exit(0); }
   if (args.validate) {
-    const { errors } = loadSystem(args.validate);
+    // A readable JSON file that is not a valid system is this command's
+    // answer (1); a file it cannot read as JSON is bad input (64).
+    const errors = systemErrors(inputJSON(CLI, '--validate', args.validate));
     if (errors.length) { console.error(`${args.validate} is not valid:\n  ` + errors.join('\n  ')); process.exit(1); }
     console.log(`${args.validate} is valid.`);
     process.exit(0);
@@ -2960,12 +2969,17 @@ if (startedAsCommand()) {
   if (!url) bad(CLI, 'no URL given');
   let system = null;
   if (args.system) {
-    const r = loadSystem(args.system);
-    // A system file that is not valid is bad input: nothing runs.
-    if (r.errors.length) { console.error(`${args.system} is not valid:\n  ` + r.errors.join('\n  ')); process.exit(EXIT.input); }
-    system = r.system;
+    system = inputJSON(CLI, '--system', args.system);
+    const errors = systemErrors(system);
+    if (errors.length) badInput(CLI, `--system ${args.system} is not a valid system file: ${errors.join('; ')}`);
   }
   const out = args.out || 'itten-report';
+  outputPath(CLI, '--out', out);
+  const baselineInput = (label, path) => { try { asBaseline(inputJSON(CLI, label, path), path); } catch (e) { badInput(CLI, `${label} ${e.message}`); } };
+  if (typeof args.baseline === 'string') baselineInput('--baseline', args.baseline);
+  const wb = args['write-baseline'] ? (typeof args['write-baseline'] === 'string' ? args['write-baseline'] : 'itten-baseline.json') : undefined;
+  // A baseline that exists is read before it is written again: it keeps its note.
+  if (wb) { if (existsSync(wb)) baselineInput('--write-baseline', wb); else outputPath(CLI, '--write-baseline', wb, { folder: false }); }
   let shard;
   if (args.shard) {
     const m = String(args.shard).match(/^(\d+)\/(\d+)$/);
@@ -2974,12 +2988,22 @@ if (startedAsCommand()) {
   }
   if (args.fast && args.full) bad(CLI, '--fast and --full are different tiers; give one');
   if (args.workers !== undefined && !(Number(args.workers) >= 1)) bad(CLI, `--workers takes a number of 1 or more, not "${args.workers}"`);
+  const mergeFrom = typeof args.merge === 'string' ? args.merge.split(',').filter(Boolean) : undefined;
+  if (mergeFrom) {
+    for (const d of mergeFrom) {
+      if (!/\.json$/.test(d)) inputFolder(CLI, '--merge', d);
+      const f = /\.json$/.test(d) ? d : join(d, 'shard.json');
+      const s = inputJSON(CLI, '--merge', f);
+      if (!s?.shard || !Array.isArray(s.plan?.jobs) || typeof s.results !== 'object') badInput(CLI, `--merge ${f} is not an Itten shard (no "shard", "plan" and "results")`);
+    }
+    try { readShards(mergeFrom, url); } catch (e) { badInput(CLI, `--merge: ${e.message}`); }
+  }
   // Errors and warnings fail a run unless --fail-on says otherwise; info never does.
   const failOn = String(args['fail-on'] ?? 'warning').replace(/s$/, '');
   if (!['error', 'warning', 'never'].includes(failOn)) bad(CLI, `--fail-on takes error, warning or never, not "${args['fail-on']}"`);
   const report = await inspect(url, {
     workers: args.workers !== undefined ? Number(args.workers) : undefined, shard,
-    mergeFrom: typeof args.merge === 'string' ? args.merge.split(',').filter(Boolean) : undefined,
+    mergeFrom,
     aroundBreakpoints: args['no-breakpoint-widths'] ? false : undefined,
     system, systemPath: args.system || null, out, full: !!args.full, fast: !!args.fast,
     widths: args.widths ? parseWidths(args.widths) : undefined,
@@ -2992,11 +3016,11 @@ if (startedAsCommand()) {
     watchdog: args.watchdog !== undefined ? Number(args.watchdog) : undefined,
     baseline: typeof args.baseline === 'string' ? args.baseline : undefined,
     page: typeof args.page === 'string' ? args.page : undefined,
-    writeBaseline: args['write-baseline'] ? (typeof args['write-baseline'] === 'string' ? args['write-baseline'] : 'itten-baseline.json') : undefined,
+    writeBaseline: wb,
   }).catch((e) => {
-    // The run failed inside the tool and judged nothing: say so in report.json, with the error.
-    if (!shard) { mkdirSync(resolve(out), { recursive: true }); writeFileSync(join(resolve(out), 'report.json'), JSON.stringify(refusedReport(url, `the run failed: ${String(e.message || e).split('\n')[0]}`), null, 2)); }
-    console.error(e.stack || String(e));
+    // The run failed inside the tool and judged nothing: say so in report.json, with the error, if it can still be written.
+    if (!shard) try { mkdirSync(resolve(out), { recursive: true }); writeFileSync(join(resolve(out), 'report.json'), JSON.stringify(refusedReport(url, `the run failed: ${String(e.message || e).split('\n')[0]}`), null, 2)); } catch { /* the error below says why */ }
+    console.error(failureText(CLI, e));
     process.exit(EXIT.internal);
   });
   // Refused inside the run (blocked): nothing was judged and there is nothing more to print.

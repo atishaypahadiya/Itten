@@ -1,6 +1,6 @@
 # Limits
 
-This page states what a run of Itten 0.5.1 covers, as what it measures and where. The [roadmap](../../ROADMAP.md) says which of these the next versions widen.
+This page states what a run of Itten 0.5.2 covers, as what it measures and where. The [roadmap](../../ROADMAP.md) says which of these the next versions widen.
 
 - **Sessions.** Each page loads as a first-time visitor sees it, in a fresh browser context, with only the cookies and storage the page sets during the run. Pages behind a login wait for a later version; the roadmap has yet to schedule them.
 - **States.** A run measures each page in its default state. It hovers, focuses and clicks only in the motion pass, to start motion. Layouts for hover, focus, error, empty and loading states are an idea in `ROADMAP.md`.
@@ -15,7 +15,7 @@ This page states what a run of Itten 0.5.1 covers, as what it measures and where
 
 ## Fixes due in the next release
 
-`ROADMAP.md` lists five defects in 0.5.0, still in 0.5.1, found while this documentation was written:
+`ROADMAP.md` lists five defects in 0.5.0, still in 0.5.2, found while this documentation was written:
 
 - `ITTEN.md` gives the Action's `fail-on` default as `errors`. `action.yml`'s `warnings` is the one that applies.
 - A report's `notJudged` note says a timing finding needs three measurements "within 10%". [Timing](timing.md) describes the rule that applies.

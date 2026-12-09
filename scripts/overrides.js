@@ -14,7 +14,7 @@ import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from './lib/schema.js';
 import { rules } from './lib/rules.js';
-import { readArgs, bad as badUsage } from '../inspector/usage.js';
+import { readArgs, bad as badUsage, badInput, inputJSON, inputText, outputPath } from '../inspector/usage.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SCHEMA = JSON.parse(readFileSync(join(ROOT, 'schema', 'overrides.schema.json'), 'utf8'));
@@ -91,14 +91,22 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
   const json = opt('--in', 'itten.overrides.json'), md = opt('--out', 'docs/itten-overrides.md');
   if (!['render', 'validate', 'check'].includes(cmd)) badUsage(SPEC, `"${cmd}" is not render, validate or check`);
-  if (!existsSync(json)) { console.error(`${json} not found.`); process.exit(1); }
+  // A file that cannot be read as JSON is bad input (64) for every command;
+  // a readable record that is not valid is validate's and check's answer
+  // (1), and render's bad input, since it has nothing to render.
+  const data = inputJSON(SPEC, '--in', json);
   if (cmd === 'check') {
+    if (existsSync(md)) inputText(SPEC, '--out', md, 'Markdown');
     const r = checkFiles(json, md);
     for (const e of r.errors) console.error(e);
     if (r.ok) console.log(`${json}: ${r.count} override(s), valid; ${md} is up to date.`);
     process.exit(r.ok ? 0 : 1);
   }
-  const { data, errors } = readOverrides(json);
+  const errors = validateOverrides(data);
+  if (cmd === 'render') {
+    if (errors.length) badInput(SPEC, `--in ${json} is not a valid overrides file: ${errors.join('; ')}`);
+    outputPath(SPEC, '--out', md, { folder: false });
+  }
   if (errors.length) { console.error(`${json} is not valid:\n  ` + errors.join('\n  ')); process.exit(1); }
   if (cmd === 'validate') { console.log(`${json}: ${data.overrides.length} override(s), valid.`); process.exit(0); }
   mkdirSync(dirname(resolve(md)), { recursive: true });

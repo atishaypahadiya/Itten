@@ -33,11 +33,11 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, realpathS
 import { join, resolve, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { inspect, loadSystem, VERSION } from './inspect.js';
+import { inspect, systemErrors, VERSION } from './inspect.js';
 import { findingsOf, view } from './finding.js';
 import { attach, declarationOf, placeOf, fileOf } from './locate.js';
 import { planFix, seenWidths } from './fix.js';
-import { readArgs, bad, EXIT } from './usage.js';
+import { readArgs, bad, badInput, inputJSON, inputText, inputFolder, outputPath, failureText, EXIT } from './usage.js';
 
 export const SCHEMA = 'packets/1';
 
@@ -232,12 +232,22 @@ const CLI = {
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const args = readArgs(process.argv.slice(2), CLI);
   if (!args.root) bad(CLI, '--root is needed: the folder the server serves at the URL\'s root');
-  if (!existsSync(args.root) || !statSync(args.root).isDirectory()) bad(CLI, `--root ${args.root} is not a folder`);
-  if (args.report && !existsSync(args.report)) bad(CLI, `--report ${args.report} does not exist`);
+  inputFolder(CLI, '--root', args.root);
+  let report;
+  if (args.report) {
+    report = inputJSON(CLI, '--report', args.report);
+    if (!report || typeof report !== 'object' || typeof report.status !== 'string') badInput(CLI, `--report ${args.report} is not an Itten report (no "status")`);
+  }
   let system = null;
-  if (args.system) { const r = loadSystem(args.system); if (r.errors.length) { console.error(`${args.system} is not valid:\n  ${r.errors.join('\n  ')}`); process.exit(EXIT.input); } system = r.system; }
-  const r = await packets(args._[0], { root: args.root, system, systemPath: args.system ?? null, report: args.report, out: args.out, fast: !!args.fast, ...(args['no-engines'] ? { engines: [] } : {}), codeowners: args.codeowners })
-    .catch((e) => { console.error(e.stack || String(e)); process.exit(EXIT.internal); });
+  if (args.system) {
+    system = inputJSON(CLI, '--system', args.system);
+    const errors = systemErrors(system);
+    if (errors.length) badInput(CLI, `--system ${args.system} is not a valid system file: ${errors.join('; ')}`);
+  }
+  if (args.codeowners) inputText(CLI, '--codeowners', args.codeowners);
+  outputPath(CLI, '--out', args.out ?? 'itten-packets');
+  const r = await packets(args._[0], { root: args.root, system, systemPath: args.system ?? null, report: report ?? args.report, out: args.out, fast: !!args.fast, ...(args['no-engines'] ? { engines: [] } : {}), codeowners: args.codeowners })
+    .catch((e) => { console.error(failureText(CLI, e)); process.exit(EXIT.internal); });
   const s = r.summary;
   if (r.status === 'refused') { console.error(`The inspection was refused: ${r.reason}`); process.exit(r.blocked ? EXIT.blocked : EXIT.refused); }
   console.log(`${s.findings} findings in ${s.packets} packets: ${s.mechanical} mechanical, ${s.conflictFree} conflict-free. Packets: ${join(args.out ?? 'itten-packets', 'packets.json')}`);

@@ -7,10 +7,10 @@ This tutorial takes a built site in a folder of your project to a list of findin
 <!-- blocks: network -->
 ```bash
 git submodule add https://github.com/atishaypahadiya/Itten itten
-git -C itten checkout v0.5.1
+git -C itten checkout v0.5.2
 ```
 
-If the project is not a git repository, `git clone --branch v0.5.1 https://github.com/atishaypahadiya/Itten itten` does the same.
+If the project is not a git repository, `git clone --branch v0.5.2 https://github.com/atishaypahadiya/Itten itten` does the same.
 
 **2. Install Playwright and Chromium** into `itten/`. Nothing is installed globally:
 

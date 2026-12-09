@@ -1,6 +1,6 @@
 # Contract
 
-What the Itten inspector needs, what it does while it runs, and what it leaves behind. This describes Itten 0.5.1. Where the roadmap changes something, the change is noted.
+What the Itten inspector needs, what it does while it runs, and what it leaves behind. This describes Itten 0.5.2. Where the roadmap changes something, the change is noted.
 
 ## Invocation
 
@@ -74,8 +74,8 @@ Every Itten command uses these, shared with Kerckhoffs and Erlang (`inspector/us
 | 1 | Failing findings, whether the run is `complete` or `partial`. For `--validate`, a file that is not valid; for `fix.js`, a fix that was reverted; for a test or the check, a failure. |
 | 2 | `refused`: a guard declined to run, and nothing was judged. |
 | 3 | `partial`, and no failing finding. |
-| 64 | Bad usage or bad input: an unknown flag, a flag without its value, an argument too many or missing, a value a flag does not take, or a system file that is not valid. Nothing is run: no browser, no report. (`EX_USAGE` in `sysexits.h`.) |
-| 70 | The run failed inside the tool; nothing was judged. `report.json` is `refused` and holds the error. (`EX_SOFTWARE`.) |
+| 64 | the command was given wrongly: an unknown flag, a bad flag value, or a file named on the command line, other than the directory to scan, that is missing, unreadable or the wrong kind, including an --out path that can't be written. This is checked before any work starts, and nothing is written. |
+| 70 | a failure outside the checks, including a report that can't be written once the run has finished. |
 | 75 | Temporarily blocked: nothing was judged, and trying again may work. The page gave no answer, the connection was reset, or the page answered 5xx, 408, 425 or 429 (an error page is never inspected as the page); `report.json` is `refused` with `blocked: true`. (`EX_TEMPFAIL`.) |
 | 124 | The watchdog stopped a run that made no progress; `report.json` is `refused`. |
 
@@ -84,6 +84,8 @@ Every Itten command uses these, shared with Kerckhoffs and Erlang (`inspector/us
 **Precedence.** 70, then 1, then 75, then 3. A failure inside the tool is 70 whatever else happened. A failing finding is 1, also when the server then failed every later job. 75 is only for a run that judged nothing. A run whose first load was judged and whose every later job the server failed twice is `partial` with `blocked: true`: it exits 1 when a finding from the first load fails and 3 when none does, and the mark says that trying again may measure the rest.
 
 Before 0.5's shared table, a page that could not be reached, a failed run and a system file that is not valid all exited 2, and a page that answered 503 was inspected as if the error were the page.
+
+Before 0.5.2, a file named on the command line that was missing or could not be read exited 0, 1 or 70 depending on the command (a missing `--baseline` was ignored), and an `--out` that could not be written failed only once the run had started.
 
 Read `status` in `report.json` as well as the exit code: 1 says a finding fails, not whether the run was whole.
 
@@ -289,7 +291,7 @@ An edit is one of:
 - A byte-order mark at the start of a file is not counted: line 1, column 1 is the character after it, and an edit never removes it.
 - A set of edits is written all or none: overlapping edits, a position past the end of a line or file, or a create over an existing file are refused before anything is written.
 
-Exit codes of `fix.js`: 0, no fix reverted; 1, a fix was reverted; 2, the inspection was refused or the system file is not valid; 64, bad usage (an unknown flag, no URL, no `--root`), with nothing run.
+Exit codes of `fix.js`: 0, no fix reverted; 1, a fix was reverted; 2, the inspection was refused; 64, the command was given wrongly (an unknown flag, no URL, no `--root`, or a `--root`, `--system`, `--apply` or `--out` that is missing, unreadable or the wrong kind, a system file that is not valid among them), with nothing run; 70, a failure outside the checks.
 
 Some inspector messages also name the measured alternative in prose, for example "With hyphens: auto the deepest hole would be 12%".
 

@@ -2,6 +2,50 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
+## 0.5.2 · 9 December 2026
+
+A file named on the command line that is missing, unreadable or the wrong kind exits 64 before any work starts, in one line that names it, and so does an `--out` that can't be written. The full check runs in CI on every tag.
+
+Changed:
+
+- Every command reads the files and folders its flags and arguments name before it does anything else. A bad one prints one line, such as `inspect.js: --baseline itten-baseline.json does not exist`, and exits 64: no browser starts and nothing is written. `inspector/usage.js` holds the checks every command shares.
+- Output paths are checked the same way, before the run: `--out`, a new `--write-baseline` file, and the files `overrides.js render`, `telemetry.js` and `compare-versions.mjs` write. A path under a file, a file where a folder belongs (or the reverse) or a folder that can't be written exits 64.
+- A report that can't be written once the run has finished still exits 70, now in one line with no stack trace.
+- A system file that is not valid is reported in one line, its errors joined by `;`.
+- `docs/CONTRACT.md` states 64 and 70 in the wording Itten, Kerckhoffs and Erlang now share.
+- A new workflow, Full check, runs `npm run check` in Chromium and WebKit on every `v*` tag and on demand, as three jobs side by side: `--part fixtures` (with the finding format), `--part parity` and `--part rest`. A release is published only after all three pass on its tag and the full check has passed locally under the timing lock (`docs/RELEASING.md`).
+- On a machine whose Chromium draws in software, as GitHub's runners do, `npm run check` reports the timing test and the frozen captures as not run, with the renderer, the way it reports an engine that is not installed.
+- `npm test` runs `scripts/input-test.js`, which gives every such file and folder in each bad form.
+
+Baselines: nothing moves. No fingerprint input changes, and every baseline 0.5.1 read is read the same way. A file given as a baseline that is not one now exits 64 before the run instead of 70 after it.
+
+Exit codes: every case that moves, by command and input. "Other JSON" is a JSON file of another kind; "binary" is a file that is not text.
+
+- `inspect.js --system`: missing, unreadable, not JSON or binary, 1 to 64.
+- `inspect.js --validate`: missing, unreadable, not JSON or binary, 1 to 64. A readable JSON file that is not a valid system stays 1, as the command's answer.
+- `inspect.js --baseline`: missing, 0 to 64 (it was ignored). Unreadable, other JSON, not JSON or binary, 70 to 64.
+- `inspect.js --write-baseline`: an existing file that is unreadable, other JSON, not JSON or binary, or a new file under a file, 70 to 64.
+- `inspect.js --merge`: a shard folder that is missing, a file or holds no `shard.json`, or a `shard.json` that is unreadable, other JSON, not JSON or binary, 70 to 64. So do shards that don't belong together (another version, other jobs, another URL, a shard missing).
+- `inspect.js --out`: a file, a path under a file, or a folder that can't be written, 1 to 64.
+- `fix.js --system`: missing, unreadable, not JSON or binary, 1 to 64. A system file that is not valid already exited 64; `docs/CONTRACT.md` had it as 2.
+- `fix.js --apply`: missing, unreadable, not JSON or binary, 70 to 64. Other JSON, 0 to 64 (it applied nothing).
+- `fix.js --out`: a file, a path under a file, or a folder that can't be written, 70 to 64.
+- `packets.js --report`: unreadable, not JSON or binary, 70 to 64. Other JSON, 0 to 64.
+- `packets.js --system`: missing, unreadable, not JSON or binary, 1 to 64.
+- `packets.js --codeowners`: missing or binary, 0 to 64 (it was ignored). Unreadable, 70 to 64.
+- `packets.js --out`: a file, a path under a file, or a folder that can't be written, 70 to 64.
+- `overrides.js render`, `validate` and `check`: an `--in` that is missing, unreadable, not JSON or binary, 1 to 64. For `render`, other JSON too, 1 to 64; for `validate` and `check` it stays 1, as their answer.
+- `overrides.js render --out`: a folder, or a path under a file, 1 to 64. `overrides.js check --out`: unreadable or binary, 1 to 64.
+- `telemetry.js --from`: missing or a file, 1 to 64. `--out` and `--json`: a folder, or a path under a file, 1 to 64.
+- `compare-versions.mjs <dir>`: missing, a file, or a folder without the two runs, 0 to 64.
+- `serve.js [dir]`: missing or a file, 64. It used to start and serve nothing.
+
+`fix.js --root` and `packets.js --root` (missing, or a file) and `packets.js --report` (missing) already exited 64; they now print one line, without the usage line.
+
+Contract: nothing moves. `finding/1` and `report/1` are byte for byte as in 0.5.1, and as released in 0.3.5, where Kerckhoffs and Erlang pin them. No tool id, enum value or field name changes.
+
+Upgrading from 0.5.1: a script that passes `--baseline` with a file that may not exist yet now stops with 64. Pass the flag only when the file is there, as the action does.
+
 ## 0.5.1 · 8 December 2026
 
 Everything Itten prints writes its name as Itten. Nothing it measures, fingerprints or exits with changes.

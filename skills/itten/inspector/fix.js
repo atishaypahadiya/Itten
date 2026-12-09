@@ -43,10 +43,11 @@
 // refused; 64 bad usage or a system file that is not valid; 70 the run
 // failed inside the tool; 75 temporarily blocked (the server gave no answer).
 
-import { readFileSync, writeFileSync, mkdirSync, realpathSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspect, loadSystem, VERSION, FAST_WIDTHS } from './inspect.js';
+import { inspect, systemErrors, VERSION, FAST_WIDTHS } from './inspect.js';
+import { badInput, inputJSON, inputFolder, outputPath, failureText, EXIT } from './usage.js';
 import { findingsOf } from './finding.js';
 import { apply, revert, readIn, EditError } from './edits.js';
 import { attach, declarationOf, valuePlace, rulesOf, placeOf, notSource, fileOf, takersOf, conditionsOf } from './locate.js';
@@ -609,12 +610,19 @@ if (startedAsCommand()) {
   const args = parseArgs(process.argv.slice(2));
   const usage = 'Usage: node itten/inspector/fix.js <url> --root <dir> [--system itten.system.json] [--out itten-fix] [--fast] [--no-engines] [--dry-run] [--apply fixes.json]';
   const bad = [...args.bad, ...(args._.length !== 1 ? [args._.length ? 'one URL only' : 'a URL'] : []), ...(!args.root ? ['--root'] : [])];
-  if (args.root && (!existsSync(args.root) || !statSync(args.root).isDirectory())) bad.push(`--root ${args.root} is not a folder`);
-  if (bad.length) { console.error(`fix: ${bad.join('; ')}\n${usage}`); process.exit(64); }
+  if (bad.length) { console.error(`fix: ${bad.join('; ')}\n${usage}`); process.exit(EXIT.usage); }
+  const SPEC = { name: 'fix.js' };
+  inputFolder(SPEC, '--root', args.root);
   let system = null;
-  if (args.system) { const r = loadSystem(args.system); if (r.errors.length) { console.error(`${args.system} is not valid:\n  ${r.errors.join('\n  ')}`); process.exit(64); } system = r.system; }
+  if (args.system) {
+    system = inputJSON(SPEC, '--system', args.system);
+    const errors = systemErrors(system);
+    if (errors.length) badInput(SPEC, `--system ${args.system} is not a valid system file: ${errors.join('; ')}`);
+  }
+  if (args.apply && !Array.isArray(inputJSON(SPEC, '--apply', args.apply)?.fixes)) badInput(SPEC, `--apply ${args.apply} is not a fixes file (no "fixes" list)`);
+  outputPath(SPEC, '--out', args.out ?? 'itten-fix');
   const r = await fix(args._[0], { root: args.root, system, systemPath: args.system ?? null, out: args.out, apply: args.apply, fast: !!args.fast, engines: args['no-engines'] ? [] : undefined, dryRun: !!args['dry-run'] })
-    .catch((e) => { console.error(e.stack || String(e)); process.exit(70); });
+    .catch((e) => { console.error(failureText(SPEC, e)); process.exit(EXIT.internal); });
   const s = r.summary;
   console.log(`${s.kept} kept, ${s.reverted} reverted, ${s.guided} guided${s.planned ? `, ${s.planned} planned` : ''}${s.covered ? `, ${s.covered} covered` : ''}. Fixes: ${join(args.out ?? 'itten-fix', 'fixes.json')}`);
   process.exit(r.status === 'refused' ? (r.blocked ? 75 : 2) : s.reverted ? 1 : 0);

@@ -18,6 +18,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBaseline, compare, pageKey } from '../inspector/baseline.js';
 import { findingsOf } from '../inspector/finding.js';
+import { badInput, inputFolder, outputPath } from '../inspector/usage.js';
 
 export const TIMING = new Set(['motion-timing', 'motion-layout', 'reduced-motion', 'flash', 'frame-timing']);
 
@@ -102,6 +103,11 @@ function main(argv) {
     else { process.stderr.write(`Unknown or incomplete argument: ${k}\n${usage}\n`); return 64; }
   }
   if (!o.dir || !o.a || !o.b) { process.stderr.write(`${usage}\n`); return 64; }
+  const SPEC = { name: 'compare-versions.mjs' };
+  inputFolder(SPEC, '<dir>', o.dir);
+  for (const label of [o.a, o.b]) if (!existsSync(join(o.dir, label))) badInput(SPEC, `<dir> ${o.dir} has no run labelled ${label} (no folder ${join(o.dir, label)})`);
+  if (o.out) outputPath(SPEC, '--out', o.out, { folder: false });
+  if (o.crops) outputPath(SPEC, '--crops', o.crops);
   const r = compareVersions(resolve(o.dir), o);
   const base = o.crops ? resolve(o.crops) : null;
   if (base) for (const [from, to] of r.copies) if (existsSync(from)) { mkdirSync(dirname(join(base, to)), { recursive: true }); copyFileSync(from, join(base, to)); }

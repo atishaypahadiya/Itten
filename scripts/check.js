@@ -1,5 +1,12 @@
 // Check Itten. Exits 1 on any failure.
-// Usage: node scripts/check.js [--full]
+// Usage: node scripts/check.js [--full] [--part fixtures|parity|rest]
+//   --part runs one of the three parts CI runs side by side
+//   (.github/workflows/full-check.yml): the fixtures with the finding format,
+//   parity, or everything else. Without it, all three run.
+// On a machine whose Chromium draws in software (no GPU), the timing test
+// and the frozen captures are reported as not run: their cases need a GPU,
+// or overrun their limits on a few cores, so they are kept for the local
+// check (docs/RELEASING.md).
 //
 // Fails when:
 // - a tracked or about-to-be-committed file, or a commit message, claims it
@@ -76,14 +83,19 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate, register } from './lib/schema.js';
 import { namesSubject } from './lib/private-terms.js';
-import { readArgs } from '../inspector/usage.js';
+import { readArgs, bad } from '../inspector/usage.js';
 // Before anything runs: an argument this command does not know ends it with exit 64.
-readArgs(process.argv.slice(2), { name: 'check.js', usage: 'node scripts/check.js [--full]', flags: { full: 'flag' } });
+const CLI = { name: 'check.js', usage: 'node scripts/check.js [--full] [--part fixtures|parity|rest]', flags: { full: 'flag', part: 'value' } };
+const ARGS = readArgs(process.argv.slice(2), CLI);
+const PARTS = ['fixtures', 'parity', 'rest'];
+if (ARGS.part !== undefined && !PARTS.includes(ARGS.part)) bad(CLI, `--part takes ${PARTS.join(', ')}, not "${ARGS.part}"`);
+const runs = (part) => ARGS.part === undefined || ARGS.part === part;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
 const warnings = [];
 const fail = (area, msg) => failures.push(`${area}: ${msg}`);
+const notRun = [];
 const STARTED = Date.now();
 let findingLine = null;
 
@@ -116,7 +128,8 @@ const POSIX = { space: ' \\t\\n\\r\\f\\v', punct: '!-\\/:-@\\[-`{-~', alpha: 'A-
 const ere = (t) => new RegExp(t.replace(/\[:([a-z]+):\]/g, (m, k) => POSIX[k] ?? m), 'iu');
 let linkState = null;
 try { linkState = lstatSync(TERMS_FILE); } catch { /* missing */ }
-if (existsSync(TERMS_FILE)) {
+if (!runs('rest')) hygieneNote = `Part ${ARGS.part}: hygiene runs in --part rest.`;
+else if (existsSync(TERMS_FILE)) {
   const lines = readFileSync(TERMS_FILE, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   PRIVATE = lines.filter((l) => l.startsWith('private ')).map((l) => l.slice(8).trim());
   for (const t of lines.filter((l) => !l.startsWith('private '))) {
@@ -167,6 +180,7 @@ if (BANNED.length || SUBJECT.length) try {
   }
 } catch { /* no commits yet */ }
 
+if (runs('rest')) {
 // ----------------------------------------------------------------- Schema
 let schema = null;
 try {
@@ -254,12 +268,14 @@ try {
   fail('Overrides', `the overrides and telemetry checks could not run: ${e.message.split('\n')[0]}`);
 }
 
+}
+
 // ---------------------------------------------------------- Parity compare
 // Findings are matched by fingerprint, not id. Only a finding's measured
 // fields (its `measured` marker), the glyph counts in renderedFonts, and
 // findings over a moving background may differ between two runs, as notes;
 // everything else must match.
-try {
+if (runs('parity')) try {
   const { compare } = await import('./parity-test.js');
   const f = (o) => ({ id: 'F1', fingerprint: 'frame-timing|html', check: 'frame-timing', severity: 'warning', count: 1, message: '12 of 120 frames over 16.7 ms at 1440 px (4x CPU slow-down)', elements: [{ sel: 'html', label: 'html' }], seen: { motion: '1440' }, first: 'motion 1440', crops: [], ...o });
   const rep = (...issues) => ({ issues, summary: null, sweep: {} });
@@ -361,24 +377,29 @@ try {
 // --------------------------------------------------------------- Fixtures
 // Run on one worker and on six; scored on the six, and the two compared.
 let fixtureLine = '', parityLine = '', enginesText = 'engines: the fixtures were not inspected';
-try {
+// The parity part runs both and compares them; the fixtures part runs only
+// the six and scores them.
+if (runs('fixtures') || runs('parity')) try {
   const { run } = await import('./fixture-test.js');
   const { compare } = await import('./parity-test.js');
   const full = process.argv.includes('--full');
   let t = Date.now();
-  const one = await run({ full, workers: 1, out: join(ROOT, 'dist', 'fixtures', 'serial') });
+  const one = runs('parity') ? await run({ full, workers: 1, out: join(ROOT, 'dist', 'fixtures', 'serial') }) : { reports: {}, still: [] };
   const s1 = (Date.now() - t) / 1000;
   t = Date.now();
   const r = await run({ full, workers: 6 });
   const s6 = (Date.now() - t) / 1000;
-  const diffs = Object.keys(one.reports).flatMap((k) => compare(one.reports[k], r.reports[k], k));
-  for (const d of diffs) fail('Parity', d);
   // The phases that time things ran alone (inspect.js, phaseOverlaps).
   const { phaseOverlaps } = await import('../inspector/inspect.js');
   for (const [k, rep] of [...Object.entries(one.reports), ...Object.entries(r.reports)]) for (const p of phaseOverlaps(rep.schedule.phases)) fail('Schedule', `${k}: ${p}`);
-  parityLine = `Parity: one worker ${Math.round(s1)} s, six workers ${Math.round(s6)} s, ${diffs.length ? `${diffs.length} difference(s)` : 'identical findings'}.`;
-  fixtureLine = `Fixtures: recall ${r.caught}/${r.defects}, precision ${r.truePositives}/${r.truePositives + r.falsePositives.length}, clean twins ${r.findingsOnTwin} findings.`;
   { const { enginesOf } = await import('./fixture-test.js'); enginesText = enginesOf({ ...one.reports, ...r.reports }).text; }
+  if (runs('parity')) {
+    const diffs = Object.keys(one.reports).flatMap((k) => compare(one.reports[k], r.reports[k], k));
+    for (const d of diffs) fail('Parity', d);
+    parityLine = `Parity: one worker ${Math.round(s1)} s, six workers ${Math.round(s6)} s, ${diffs.length ? `${diffs.length} difference(s)` : 'identical findings'}.`;
+  }
+  if (runs('fixtures')) {
+  fixtureLine = `Fixtures: recall ${r.caught}/${r.defects}, precision ${r.truePositives}/${r.truePositives + r.falsePositives.length}, clean twins ${r.findingsOnTwin} findings.`;
   for (const id of r.missed) fail('Fixtures', `planted defect ${id} was not caught`);
   for (const s of [...one.still, ...r.still]) fail('Moving tiles', s);
   const tiles = (rep) => Math.max(0, ...(rep.drawing ?? []).map((d) => d.tiles));
@@ -399,9 +420,26 @@ try {
   for (const f of r.falsePositives) fail('Fixtures', `false positive: ${f.check} ${f.message} [${f.elements.join(', ')}]`);
   if (!r.breakpoints.equal) fail('Fixtures', `the resize pass found ${r.breakpoints.testPrint} breakpoints on the test print and ${r.breakpoints.twin} on the twin; the fixtures have ${r.breakpoints.expected}`);
   if (!r.distinctSweep.equal) fail('Fixtures', `without a system, the sweep totals of distinct.html and its twin differ: ${JSON.stringify(r.distinctSweep.testPrint)} against ${JSON.stringify(r.distinctSweep.twin)}`);
+  }
 } catch (e) {
   fail('Fixtures', `the fixture test could not run: ${e.message.split('\n')[0]}`);
 }
+
+if (runs('rest')) {
+// --------------------------------------------------------------- Renderer
+// A software renderer, as on GitHub's runners, has no GPU: the timing test
+// needs one, and the frozen captures overrun their limits on a few cores.
+let software = null;
+try {
+  const { chromium } = await import('playwright');
+  const { webglRenderer } = await import('../inspector/inspect.js');
+  const { isSoftware } = await import('../inspector/timing.js');
+  const browser = await chromium.launch({ channel: 'chromium' }).catch(() => chromium.launch());
+  try { const r = await (await browser.newPage()).evaluate(webglRenderer); if (isSoftware(r)) software = r; } finally { await browser.close(); }
+} catch (e) {
+  fail('Renderer', `the renderer could not be read: ${e.message.split('\n')[0]}`);
+}
+if (software) notRun.push(`timing test (scripts/timing-test.js) and frozen captures (scripts/frozen-test.js), software renderer (${software})`);
 
 // ------------------------------------------------------------------ Settle
 // The settle window's scaling, run with Chromium slowed to a low benchmark
@@ -492,7 +530,7 @@ try {
 
 // ----------------------------------------------------------------- Timing
 // The timing rule (scripts/timing-test.js).
-try {
+if (!software) try {
   const { run: timingTest } = await import('./timing-test.js');
   for (const f of await timingTest()) fail('Timing', f);
 } catch (e) {
@@ -600,7 +638,7 @@ try {
 
 // ----------------------------------------------------------------- Frozen
 // Frozen captures on fixtures/webgl.html (scripts/frozen-test.js).
-try {
+if (!software) try {
   const { run: frozenTest } = await import('./frozen-test.js');
   for (const f of await frozenTest()) fail('Frozen', f);
 } catch (e) {
@@ -645,6 +683,7 @@ try {
 } catch (e) {
   fail('Action', `the action tests could not run: ${e.message.split('\n')[0]}`);
 }
+}
 
 // ---------------------------------------------------------- Finding format
 // finding/1 (schema/finding.schema.json), the contract every specialist
@@ -652,7 +691,7 @@ try {
 // schemas must reject what they should; every finding in every fixture
 // report written by this run must pass both; and the flat view the
 // inspector reads (inspector/finding.js) must give back what was written.
-try {
+if (runs('fixtures')) try {
   const core = register(JSON.parse(readFileSync(join(ROOT, 'schema', 'finding.schema.json'), 'utf8')));
   const ext = JSON.parse(readFileSync(join(ROOT, 'schema', 'finding-itten.schema.json'), 'utf8'));
   const envelope = JSON.parse(readFileSync(join(ROOT, 'schema', 'report.schema.json'), 'utf8'));
@@ -736,11 +775,14 @@ if (fixtureLine) console.log(fixtureLine);
 if (parityLine) console.log(parityLine);
 if (findingLine) console.log(findingLine);
 for (const w of warnings) console.log(`warn  ${w}`);
+for (const n of notRun) console.log(`not run  ${n}`);
 for (const f of failures) console.log(`FAIL  ${f}`);
 // The last line always says which engines the fixtures ran in and which did
-// not, with the reason: a check with an engine missing never ends on a bare "Passed".
+// not, and what was not run, with the reason: a check with an engine or a
+// test missing never ends on a bare "Passed".
+const tail = `${ARGS.part ? `part ${ARGS.part}; ` : ''}${ARGS.part === 'rest' ? 'the fixtures run in the fixtures and parity parts' : enginesText}${notRun.length ? `; not run: ${notRun.join('; ')}` : ''}`;
 if (failures.length) {
-  console.log(`\n${failures.length} failure(s) (${enginesText}).`);
+  console.log(`\n${failures.length} failure(s) (${tail}).`);
   process.exit(1);
 }
-console.log(`\nPassed${warnings.length ? ` with ${warnings.length} warning(s)` : ''} (${enginesText}).`);
+console.log(`\nPassed${warnings.length ? ` with ${warnings.length} warning(s)` : ''} (${tail}).`);

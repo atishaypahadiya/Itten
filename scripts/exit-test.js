@@ -12,8 +12,9 @@
 //   its error counted, 3 with --fail-on never; an address nothing answers
 //   at and a page that answers 503 exit 75, with a refused report marked
 //   blocked and the error page never inspected; a system file that is not
-//   valid exits 64 and leaves no report; a run that fails inside the tool
-//   exits 70. Precedence: 1 before 75, and 75 only when nothing was judged.
+//   valid and a shard to merge that is not there exit 64 and leave no
+//   report; a report that cannot be written once the run has finished
+//   exits 70, in one line. Precedence: 1 before 75, and 75 only when nothing was judged.
 //   Behind a server that serves the first load and then fails every job,
 //   fixtures/health.html (its own failing request, an error) exits 1 and
 //   fixtures/health-quiet.html exits 3; both reports are partial and marked
@@ -25,7 +26,7 @@
 
 import { join, dirname } from 'node:path';
 import { createServer } from 'node:http';
-import { mkdtempSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -155,9 +156,14 @@ export async function run() {
     writeFileSync(join(tmp, 'bad.system.json'), '{ "spacing": { "scale": "wide" } }');
     const badSystem = await node(['inspector/inspect.js', `http://127.0.0.1:${port}/fixtures/breakpoint-clean.html`, '--system', join(tmp, 'bad.system.json'), '--out', join(tmp, 'bad-system')], join(tmp, 'bad-system'));
     if (badSystem.code !== 64 || badSystem.report) fails.push(`a system file that is not valid: exits ${badSystem.code}, not 64 (bad input), or leaves a report`);
-    // A run that fails inside the tool (here: a shard to merge that is not there): 70, and a refused report with the error.
-    const broke = await node(['inspector/inspect.js', `http://127.0.0.1:${port}/fixtures/breakpoint-clean.html`, '--merge', join(tmp, 'no-such-shard'), '--out', join(tmp, 'broke')], join(tmp, 'broke'));
+    // A run that fails once it has finished (here: report.html cannot be written, since a folder has its name): 70, one line
+    // and no stack trace, and a refused report with the error. A shard that is not there is bad input (64), checked first.
+    mkdirSync(join(tmp, 'broke', 'report.html'), { recursive: true });
+    const broke = await node(['inspector/inspect.js', `http://127.0.0.1:${port}/fixtures/breakpoint-clean.html`, '--fast', '--no-engines', '--out', join(tmp, 'broke')], join(tmp, 'broke'));
     if (broke.code !== 70 || broke.report?.status !== 'refused' || !/the run failed/.test(broke.report?.reason ?? '')) fails.push(`a run that fails inside the tool: exits ${broke.code}, not 70, or its report does not say the run failed`);
+    if (/\n\s+at /.test(broke.text)) fails.push('a report that cannot be written after the run prints a stack trace');
+    const noShard = await node(['inspector/inspect.js', `http://127.0.0.1:${port}/fixtures/breakpoint-clean.html`, '--merge', join(tmp, 'no-such-shard'), '--out', join(tmp, 'no-shard')], join(tmp, 'no-shard'));
+    if (noShard.code !== 64 || noShard.report) fails.push(`a shard to merge that is not there: exits ${noShard.code}, not 64 (bad input), or leaves a report`);
     const badValue = spawnSync(process.execPath, [join(ROOT, 'inspector/inspect.js'), `http://127.0.0.1:${port}/x`, '--fail-on', 'sometimes', '--out', join(tmp, 'bad-value')], { cwd: tmp, encoding: 'utf8', timeout: 20000 });
     if (badValue.status !== 64 || existsSync(join(tmp, 'bad-value'))) fails.push(`--fail-on with a value it does not know: exits ${badValue.status}, not 64, or leaves a report`);
   } finally {

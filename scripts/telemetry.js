@@ -25,7 +25,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validateOverrides } from './overrides.js';
 import { rules } from './lib/rules.js';
-import { readArgs } from '../inspector/usage.js';
+import { readArgs, inputFolder, outputPath } from '../inspector/usage.js';
 
 export const FILES = ['.gitmodules', 'itten.overrides.json'];
 
@@ -162,9 +162,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
   const owner = opt('--owner', 'atishaypahadiya');
   const threshold = Number(opt('--threshold', '3'));
+  const SPEC = { name: 'telemetry.js' };
   const from = opt('--from', null);
-  const r = collect(from ? dirSource(from, owner) : ghSource(owner), threshold);
+  if (from) inputFolder(SPEC, '--from', from);
   const md = opt('--out', 'research/telemetry.md');
+  outputPath(SPEC, '--out', md, { folder: false });
+  if (opt('--json', null)) outputPath(SPEC, '--json', opt('--json', null), { folder: false });
+  const r = collect(from ? dirSource(from, owner) : ghSource(owner), threshold);
   mkdirSync(dirname(resolve(md)), { recursive: true });
   writeFileSync(md, render(r));
   const json = opt('--json', null);

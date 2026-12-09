@@ -26,11 +26,15 @@ export const pageKey = (url) => { const u = new URL(url); return u.pathname + u.
 // is compared, so a project upgrading Itten keeps its baseline.
 export function readBaseline(path) {
   if (!path || !existsSync(path)) return null;
-  const b = JSON.parse(readFileSync(path, 'utf8'));
+  return asBaseline(JSON.parse(readFileSync(path, 'utf8')), path);
+}
+
+// Parsed JSON as a baseline, or an error naming the file when it is not one.
+export function asBaseline(b, path) {
   if (b && typeof b === 'object' && typeof b.pages !== 'object' && (Array.isArray(b.findings) || Array.isArray(b.issues)) && (b.subject ?? b.url)) {
     return { tool: 'itten-inspector', version: b.version, pages: { [pageKey(b.subject ?? b.url)]: entryFor(b) } };
   }
-  if (!b || typeof b !== 'object' || typeof b.pages !== 'object') throw new Error(`${path} is not an Itten baseline (no "pages")`);
+  if (!b || typeof b !== 'object' || !b.pages || typeof b.pages !== 'object') throw new Error(`${path} is not an Itten baseline (no "pages")`);
   return b;
 }
 
