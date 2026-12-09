@@ -2,6 +2,9 @@
 // Usage: node scripts/hygiene-test.js
 
 import { ere, unsplit, namesSubject } from './lib/private-terms.js';
+import { readArgs } from '../inspector/usage.js';
+
+readArgs(process.argv.slice(2), { name: 'hygiene-test.js', usage: 'node scripts/hygiene-test.js', flags: {} });
 
 // As lines of the shared list: "subject " and an extended regular expression.
 const list = ['subject zelq[o]rbin', 'subject [v]antrimox'];
