@@ -4,12 +4,13 @@ What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`;
 
 ## 0.5.3 · 10 December 2026
 
-The fix test no longer fails on a loaded machine. Nothing Itten measures, prints for a run, fingerprints or exits with changes.
+The fix test no longer fails on a loaded machine, and three tests no longer miss the end of a command's output. Nothing Itten measures, prints for a run, fingerprints or exits with changes.
 
 Fixed:
 
 - The fix test (`scripts/fix-test.js`, part of `npm run check`) sets aside a finding Itten has itself marked timing unreliable: `timing.reliable` false with the reason `timing unreliable`, given to a timing finding measured on a loaded machine or a software renderer, which is info and fails no run. Before, such a frame-timing finding on the `nbsp-separator` fixture, seen only while the machine was busy, failed the check as a fix that was not kept. Every other finding still counts, and the test prints how many it set aside on each run.
 - A unit test gives the fix test the same finding with the mark, without it, measured as reliable, and with another reason: only the marked one is set aside.
+- The input, exit and lock tests (`scripts/input-test.js`, `exit-test.js`, `lock-test.js`) read a command's output only once it has closed, not when the command exits, when some of it may still be on its way. One Self-test run on GitHub missed the one stderr line of `overrides.js render` given a binary `--in`, though the command printed it and exited 64.
 
 Baselines: nothing moves.
 

@@ -46,7 +46,8 @@ const holder = (dir) => new Promise((ok, no) => {
   c.stdout.once('data', () => ok(c));
   c.once('error', no);
 });
-const ended = (c) => new Promise((ok) => c.once('exit', (code, signal) => ok({ code, signal })));
+// 'close', not 'exit': at 'exit' the child's stdout may not all have arrived.
+const ended = (c) => new Promise((ok) => c.once('close', (code, signal) => ok({ code, signal })));
 
 export async function run() {
   const fails = [];

@@ -87,7 +87,8 @@ const exec = (itten, argv, cwd) => new Promise((done) => {
   c.stderr.on('data', (d) => { err += d; });
   // A command that ignored a bad path and went on to run (an old version, or a regression) is stopped here.
   const kill = setTimeout(() => c.kill('SIGKILL'), 60000);
-  c.on('exit', (code, signal) => { clearTimeout(kill); done({ code: code ?? signal, stderr: err.trim() }); });
+  // 'close', not 'exit': at 'exit' the child's stderr may not all have arrived.
+  c.on('close', (code, signal) => { clearTimeout(kill); done({ code: code ?? signal, stderr: err.trim() }); });
 });
 
 export async function run({ itten = ROOT, json = null } = {}) {

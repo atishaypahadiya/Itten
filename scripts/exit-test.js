@@ -94,7 +94,8 @@ export async function run() {
       let text = '';
       c.stdout.on('data', (d) => { text += d; }); c.stderr.on('data', (d) => { text += d; });
       const kill = setTimeout(() => c.kill('SIGKILL'), 240000);
-      c.on('exit', (code) => {
+      // 'close', not 'exit': at 'exit' the child's output may not all have arrived.
+      c.on('close', (code) => {
         clearTimeout(kill);
         let report = null;
         try { report = JSON.parse(readFileSync(join(out, 'report.json'), 'utf8')); } catch { /* none */ }
