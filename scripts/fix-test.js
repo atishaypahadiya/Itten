@@ -9,6 +9,10 @@
 // guided fix (no tolerance is decided yet), and nothing is written.
 // Decoys: the px-to-rem page in a build output folder, and in a folder git
 // ignores, is never edited: every fix there is guided.
+// A finding Itten has itself marked timing unreliable (inspector/timing.js:
+// measured on a loaded machine or a software renderer, reported as info) is
+// set aside, since whether it appears depends on the machine, not on the
+// fixer; every other finding counts. Each run prints how many it set aside.
 // Usage: node scripts/fix-test.js. Exports run() for scripts/check.js.
 
 import { mkdtempSync, mkdirSync, cpSync, readFileSync, readdirSync, statSync, rmSync, writeFileSync, existsSync, symlinkSync } from 'node:fs';
@@ -23,6 +27,7 @@ import { fix, AUTO, stepsWithin } from '../inspector/fix.js';
 import { findingsOf } from '../inspector/finding.js';
 import { apply, revert, offsetOf, positionOf, EditError } from '../inspector/edits.js';
 import { readArgs } from '../inspector/usage.js';
+import { REASON } from '../inspector/timing.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(ROOT, 'fixtures', 'fix');
@@ -104,8 +109,53 @@ export function editTests() {
   return fails;
 }
 
+// Itten's own mark, exactly: no other finding is set aside.
+export const markedUnreliable = (f) => f?.timing?.reliable === false && f.timing.reason === REASON;
+
+// A fix run without the fixes for the marked findings among `findings`, its
+// summary recounted, and how many were set aside.
+export function setAside(r, findings) {
+  const marked = new Set(findings.filter(markedUnreliable).map((f) => f.fingerprint));
+  const aside = r.fixes.filter((x) => marked.has(x.finding?.fingerprint));
+  const summary = { ...r.summary };
+  for (const x of aside) if (typeof summary[x.status] === 'number') summary[x.status]--;
+  return { run: { ...r, fixes: r.fixes.filter((x) => !aside.includes(x)), summary }, count: aside.length };
+}
+
+// What one fix class's run must give: every fix kept, and of that class.
+export function classFails(c, r) {
+  const fails = [];
+  for (const x of r.fixes) {
+    if (x.status !== 'kept') fails.push(`${c}: the ${x.class} fix for ${x.finding.check} was ${x.status}${x.reason ? `: ${x.reason}` : ''}${x.note ? ` (${x.note})` : ''}`);
+    else if (x.class !== c) fails.push(`${c}: a fix of class ${x.class} was kept`);
+  }
+  return fails;
+}
+
+// The control: a finding carrying the mark is set aside; the same finding
+// without it, or with a mark that is not Itten's, still fails the test.
+export function setAsideTests() {
+  const fails = [];
+  const f = { fingerprint: 'frame-timing|html', check: 'frame-timing', severity: 'info', timing: { reliable: false, reason: REASON, causes: ['the 1-minute load average was 11.83'] } };
+  const r = { fixes: [
+    { finding: { fingerprint: 'spacing-scale|p', check: 'spacing-scale' }, class: 'x', kind: 'auto', status: 'kept' },
+    { finding: { fingerprint: f.fingerprint, check: f.check }, class: 'other', kind: 'guided', status: 'guided', note: 'Move the work off the frame.' },
+  ], summary: { kept: 1, reverted: 0, guided: 1, planned: 0 } };
+  const marked = setAside(r, [f]);
+  if (marked.count !== 1 || classFails('x', marked.run).length || marked.run.summary.guided !== 0 || marked.run.summary.kept !== 1) fails.push(`set aside: a finding with Itten's timing-unreliable mark is not set aside (${marked.count} set aside, ${classFails('x', marked.run).length} failure(s))`);
+  const { timing, ...bare } = f;
+  for (const [what, g] of [['without the mark', bare], ['measured as reliable', { ...f, timing: { ...timing, reliable: true, reason: undefined } }], ['with another reason', { ...f, timing: { ...timing, reason: 'slow' } }]]) {
+    const u = setAside(r, [g]);
+    if (u.count !== 0 || classFails('x', u.run).length !== 1) fails.push(`set aside: the same finding ${what} does not fail the fix test (${u.count} set aside)`);
+  }
+  return fails;
+}
+
 export async function run({ quiet = true } = {}) {
-  const fails = editTests();
+  const fails = [...editTests(), ...setAsideTests()];
+  let asideCount = 0;
+  const before = (name) => findingsOf(JSON.parse(readFileSync(join(OUT, name, 'before', 'report.json'), 'utf8')));
+  const counted = (r, name) => { const a = setAside(r, before(name)); asideCount += a.count; return a.run; };
   const { system, errors } = loadSystem(join(ROOT, 'fixtures', 'itten.system.json'));
   if (errors.length) return [`fixtures/itten.system.json is not valid: ${errors.join('; ')}`];
   // The tolerance: a value is moved only when exactly one step is within it.
@@ -139,17 +189,17 @@ export async function run({ quiet = true } = {}) {
     for (const c of classes) {
       const before = tree(join(FIX, c, 'before')), twin = tree(join(FIX, c, 'twin'));
       if (same(before, twin)) fails.push(`${c}: before/ and twin/ are the same, so the fixture tests nothing`);
-      const r = await fix(url(`${c}/index.html`), opts(c));
+      const r = counted(await fix(url(`${c}/index.html`), opts(c)), c);
       const auto = r.fixes.filter((x) => x.kind === 'auto');
       if (!auto.length) fails.push(`${c}: no auto fix was planned (${r.fixes.map((x) => `${x.finding.check}: ${x.kind}, ${x.note}`).join('; ') || 'no findings'})`);
-      for (const x of r.fixes) {
-        if (x.status !== 'kept') fails.push(`${c}: the ${x.class} fix for ${x.finding.check} was ${x.status}${x.reason ? `: ${x.reason}` : ''}${x.note ? ` (${x.note})` : ''}`);
-        else if (x.class !== c) fails.push(`${c}: a fix of class ${x.class} was kept`);
-      }
+      fails.push(...classFails(c, r));
       const now = tree(join(site, c));
       if (!same(now, twin)) fails.push(`${c}: the fixed files differ from twin/ in ${differ(now, twin).join(', ')}`);
       const again = await inspect(url(`${c}/index.html`), { system, systemPath: 'fixtures/itten.system.json', quiet: true, engines: [], timings: false, out: join(OUT, `${c}-reinspected`) });
-      for (const f of findingsOf(again)) fails.push(`${c}: the fixed page still reports ${f.check} (${f.message.split('. ')[0]})`);
+      for (const f of findingsOf(again)) {
+        if (markedUnreliable(f)) asideCount++;
+        else fails.push(`${c}: the fixed page still reports ${f.check} (${f.message.split('. ')[0]})`);
+      }
       const second = await fix(url(`${c}/index.html`), opts(`${c}-second`));
       if (second.fixes.some((x) => x.status === 'kept' || x.status === 'reverted')) fails.push(`${c}: a second itten fix changed something: ${second.fixes.map((x) => `${x.class} ${x.status}`).join(', ')}`);
       if (!same(tree(join(site, c)), twin)) fails.push(`${c}: a second itten fix changed the files`);
@@ -182,7 +232,7 @@ export async function run({ quiet = true } = {}) {
     {
       const was = tree(join(site, 'reach')), baseWas = readFileSync(join(site, 'base.css'), 'utf8');
       const css = was['style.css'].split('\n');
-      const dry = await fix(url('reach/index.html'), opts('reach-dry', { dryRun: true }));
+      const dry = counted(await fix(url('reach/index.html'), opts('reach-dry', { dryRun: true })), 'reach-dry');
       const of = (sel) => dry.fixes.find((x) => x.finding.fingerprint === `text-wrap-pretty|${sel}`);
       const want = [
         ['#wide > div:nth-of-type(1)', 'guided', /a narrower rule is needed.*\.note matches 5 elements and 4 of them do not have this finding \(div\.note "One line\."/],
@@ -216,7 +266,7 @@ export async function run({ quiet = true } = {}) {
       const loose = await fix(url('reach/index.html'), opts('reach-loose', { dryRun: true, allowance: Infinity }));
       const wide = loose.fixes.find((x) => x.finding.fingerprint === 'text-wrap-pretty|#wide > div:nth-of-type(1)');
       if (wide?.status !== 'planned' || wide.edits.length !== 1) fails.push(`reach: without an allowance the fix for the block among five is ${wide?.status}, not planned (the control)`);
-      const real = await fix(url('reach/index.html'), opts('reach'));
+      const real = counted(await fix(url('reach/index.html'), opts('reach')), 'reach');
       if (real.summary.kept !== 5 || real.summary.covered !== 1 || real.summary.guided !== 5 || real.summary.reverted) fails.push(`reach: the run's summary is ${JSON.stringify(real.summary)}: ${real.fixes.filter((x) => x.reason).map((x) => x.reason).join('; ')}`);
       const now = tree(join(site, 'reach')), twin = tree(join(FIX, 'reach', 'twin'));
       if (!same(now, twin)) fails.push(`reach: the fixed files differ from twin/ in ${differ(now, twin).join(', ')}`);
@@ -238,6 +288,7 @@ export async function run({ quiet = true } = {}) {
     server.close();
     rmSync(work, { recursive: true, force: true });
   }
+  console.log(`Fix test: ${asideCount} finding(s) set aside, marked timing unreliable by Itten.`);
   return fails;
 }
 

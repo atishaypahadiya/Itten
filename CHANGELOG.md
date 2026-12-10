@@ -2,6 +2,21 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
+## 0.5.3 · 10 December 2026
+
+The fix test no longer fails on a loaded machine. Nothing Itten measures, prints for a run, fingerprints or exits with changes.
+
+Fixed:
+
+- The fix test (`scripts/fix-test.js`, part of `npm run check`) sets aside a finding Itten has itself marked timing unreliable: `timing.reliable` false with the reason `timing unreliable`, given to a timing finding measured on a loaded machine or a software renderer, which is info and fails no run. Before, such a frame-timing finding on the `nbsp-separator` fixture, seen only while the machine was busy, failed the check as a fix that was not kept. Every other finding still counts, and the test prints how many it set aside on each run.
+- A unit test gives the fix test the same finding with the mark, without it, measured as reliable, and with another reason: only the marked one is set aside.
+
+Baselines: nothing moves.
+
+Exit codes: nothing moves.
+
+Contract: nothing moves. `finding/1` and `report/1` are byte for byte as in 0.5.2, and as released in 0.3.5, where Kerckhoffs and Erlang pin them.
+
 ## 0.5.2 · 9 December 2026
 
 A file named on the command line that is missing, unreadable or the wrong kind exits 64 before any work starts, in one line that names it, and so does an `--out` that can't be written. The full check runs in CI on every tag.

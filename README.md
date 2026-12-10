@@ -26,7 +26,7 @@ You need Node 20 or later and git. Run these commands from your project's root, 
 <!-- blocks: network -->
 ```bash
 git submodule add https://github.com/atishaypahadiya/Itten itten
-git -C itten checkout v0.5.2
+git -C itten checkout v0.5.3
 ```
 
 **2. Install** its dependencies and both browsers inside `itten/`:
@@ -60,7 +60,7 @@ Three verifiers for your web app. Itten verifies the design. [Kerckhoffs](https:
 
 ## Documentation
 
-Itten <!--n:version-->0.5.2<!--/n--> is the [latest release](https://github.com/atishaypahadiya/Itten/releases/latest).
+Itten <!--n:version-->0.5.3<!--/n--> is the [latest release](https://github.com/atishaypahadiya/Itten/releases/latest).
 
 - [Tutorial](docs/tutorial.md): from install to your first findings, step by step.
 - [ITTEN.md](ITTEN.md): your system file, the GitHub Action and `itten fix`.

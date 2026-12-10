@@ -1,6 +1,6 @@
 {
   "name": "itten",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "description": "A design linter for rendered web pages. Every page, held to your design system.",
   "type": "module",

@@ -1,6 +1,6 @@
 # Contract
 
-What the Itten inspector needs, what it does while it runs, and what it leaves behind. This describes Itten 0.5.2. Where the roadmap changes something, the change is noted.
+What the Itten inspector needs, what it does while it runs, and what it leaves behind. This describes Itten 0.5.3. Where the roadmap changes something, the change is noted.
 
 ## Invocation
 
