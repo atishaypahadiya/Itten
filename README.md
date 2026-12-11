@@ -15,7 +15,7 @@ node itten/inspector/inspect.js http://127.0.0.1:4173/
 
 **Compare.** Hold every page to your system. Each finding names the rule, the place and the measurement.
 
-**Fix.** Ship with confidence. Itten writes the mechanical fixes and checks each one again.
+**Fix.** Itten writes the mechanical fixes and checks each one again.
 
 ## Get started
 
@@ -56,7 +56,7 @@ The [tutorial](docs/tutorial.md) takes each step slowly and adds the fast tier f
 
 ## Part of a set
 
-Three verifiers for your web app. Itten verifies the design. [Kerckhoffs](https://github.com/atishaypahadiya/Kerckhoffs) verifies the security. [Erlang](https://github.com/atishaypahadiya/Erlang) verifies the load. Run one, or run all three. One format. One step in CI.
+Three verifiers for your web app. Itten verifies the design. [Kerckhoffs](https://github.com/atishaypahadiya/Kerckhoffs) verifies the security. [Erlang](https://github.com/atishaypahadiya/Erlang) verifies the load. Run one, or run all three. They share a report format and run as one CI step.
 
 ## Documentation
 
