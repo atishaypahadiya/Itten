@@ -38,6 +38,7 @@ All sources were accessed on 13 November 2026. Apple's HIG pages carry their own
 | S19 | J. Yablonski. *Laws of UX*, 2nd ed. O'Reilly, 2024. Also W. J. Doherty & A. J. Thadani, "The Economic Value of Rapid Response Time", IBM, 1982. | Fitts, Hick, Jakob, proximity, Doherty threshold. |
 | S20 | Google. *Material Design: Spacing methods* and target sizes. https://material.io/design/layout/spacing-methods.html | 8 dp / 4 dp grids; 48 dp targets. |
 | S21 | P. Hebert. *The Math Behind Nesting Rounded Corners.* Cloud Four. https://cloudfour.com/thinks/the-math-behind-nesting-rounded-corners/ ; Apple, SwiftUI `concentricCornerRadii`. https://developer.apple.com/documentation/swiftui/geometryproxy/concentriccornerradii | Concentric radii. |
+| S25 | Google. Android Developers, the Compose guide to window size classes. https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes | Accessed 15 December 2026; the page shows no date. Its table: compact width is "width < 600dp", "99.96% of phones in portrait"; medium 600 to 840 dp; expanded 840 to 1200 dp. The classes map to Material Design's compact, medium and expanded breakpoints. Itten loads a width under 600 px as a phone. |
 
 ## Related repositories
 

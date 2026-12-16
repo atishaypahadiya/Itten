@@ -118,9 +118,9 @@ export const OPERATORS = [
     markup: () => '<p class="small byline"><span class="whole">Ada Lovelace</span>&nbsp;· 1843</p>',
     clean: () => '',
     mutate: (r) => { const n = r.pick(['Ada Lovelace', 'Bouvard', 'Le Verrier']), y = r.pick(['1843', '1821', 'notes A to G']); return { markup: `<p class="small byline"><span class="whole">${n}</span> · ${y}</p>`, media: null, what: 'an ordinary space before "·", in a box as wide as its first item', fixable: 'nbsp-separator' }; } },
-  // The checks against what the project declared (0.6). Page-level checks
-  // (typefaces, accent-share) name at most 8 elements, so with more slots a
-  // page catches at most 8 of them.
+  // The checks against what the project declared (0.6). A page-level finding
+  // (typefaces, accent-share) names at most 8 elements, so those operators
+  // plant at most 8 mutants a page (perPage): the cap cannot limit recall.
   { id: 'short-measure', check: 'measure',
     markup: () => `<p class="run">${RUNNING}</p>`,
     clean: (S) => `${S} .run { max-width: 36em; }`,
@@ -150,11 +150,11 @@ export const OPERATORS = [
       const c = r.pick(kind === 'color' ? ['#2E2E2E', '#3A3A3A', '#1A2A3A'] : kind === 'background' ? ['#F5F5F5', '#EAEAEA', '#FFF8E0'] : ['#CCCCCC', '#B0B0B0', '#3060C0']);
       return { css: at(media, `${S} .hue { ${kind}: ${kind === 'border-bottom' ? `1px solid ${c}` : c}; }`), media, what: `${kind} ${c}, none of the roles`, fixable: null };
     } },
-  { id: 'accent-flood', check: 'accent-share',
+  { id: 'accent-flood', check: 'accent-share', perPage: 8,
     markup: () => '<div class="mark"></div>',
     clean: (S) => `${S} .mark { width: 3rem; height: 0.5rem; background: #2B5CB8; }`,
     mutate: (r, S) => { const h = r.pick([40, 48, 64]); return { css: `${S} .mark { width: 100%; height: ${h}rem; }`, media: null, what: `the accent over a block ${h * 16} px tall, far over its 10% share`, fixable: null }; } },
-  { id: 'extra-faces', check: 'typefaces',
+  { id: 'extra-faces', check: 'typefaces', perPage: 8,
     markup: () => '<p class="small">Set in <span class="fa">one face</span> and <span class="fb">another</span>.</p>',
     clean: () => '',
     mutate: (r, S) => { const [a, b] = r.pick([['serif', 'monospace'], ['monospace', 'serif']]); return { css: `${S} .fa { font-family: ${a}; } ${S} .fb { font-family: ${b}; }`, media: null, what: `${a} and ${b} beside the text face: three typefaces`, fixable: null }; } },
@@ -184,7 +184,7 @@ export function makePage(seed, { slots = 1, operators = OPERATORS, mutated = () 
   for (const op of operators) for (let k = 1; k <= slots; k++) {
     const slot = `m-${op.id}-${k}`, S = `#${slot}`;
     const m = op.mutate(r, S);   // drawn whether or not it is used, so a seed gives the same mutants on every page made from it
-    const on = mutated(op, k);
+    const on = mutated(op, k) && (!op.perPage || k <= op.perPage);
     html.push(`  <section id="${slot}">\n    ${on && m.markup ? m.markup : op.markup()}\n  </section>`);
     const own = on && m.clean !== undefined ? `/* mutant ${slot}: ${m.what} */\n${m.clean}` : op.clean(S);
     if (own) css.push(own);

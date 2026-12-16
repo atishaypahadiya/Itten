@@ -124,10 +124,12 @@ const TYPO = ['widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'tex
 const STRUCT = ['heading-order', 'group-ratio', 'grid', 'undeclared-colour', 'accent-share'];
 const VIEW_H = 900;
 export const DEFAULT_WIDTHS = [320, 768, 1440, 1920];
-// Under this width a pass's context is a phone: the meta viewport, touch,
-// and (hover: none) and (pointer: coarse) apply as they do on one. Firefox
-// has no isMobile; there it is touch only. A resize pass starts narrow and
-// ends wide in one context, so it stays a desktop window.
+// Android's compact width class is under 600 dp, where 99.96% of phones in
+// portrait fall (reference/SOURCES.md, S25). Under this width a pass's
+// context is a phone: the meta viewport, touch, and (hover: none) and
+// (pointer: coarse) apply as they do on one. Firefox has no isMobile; there
+// it is touch only. A resize pass starts narrow and ends wide in one
+// context, so it stays a desktop window.
 export const PHONE_WIDTH = 600;
 export const FULL_WIDTHS = Array.from({ length: 41 }, (_, i) => 320 + i * 40);
 // The fast tier, after each change: three widths, so a value's fluidity can
