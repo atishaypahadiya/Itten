@@ -41,6 +41,13 @@ if (process.argv[2] === '--hold') {
 }
 
 const lockIn = (dir) => { try { return readdirSync(dir).filter((n) => /^timing-\d+\.json$/.test(n)); } catch { return []; } };
+// The lock is written by rename, so a listed file that is gone by the read was
+// released in between: no lock at this sample. Any other failed read is '?'.
+const sampleOf = (dir, names = lockIn(dir)) => {
+  let phase = null;
+  if (names.length) { try { phase = JSON.parse(readFileSync(join(dir, names[0]), 'utf8')).phase; } catch (e) { if (e.code === 'ENOENT') names = []; else phase = '?'; } }
+  return { t: Date.now(), n: names.length, phase };
+};
 const holder = (dir) => new Promise((ok, no) => {
   const c = spawn(process.execPath, [ME, '--hold'], { env: { ...process.env, ITTEN_LOCK_DIR: dir }, stdio: ['ignore', 'pipe', 'inherit'] });
   c.stdout.once('data', () => ok(c));
@@ -60,6 +67,18 @@ export async function run() {
     if (lockDir({ XDG_STATE_HOME: '/x' }) !== '/x/itten/locks') fails.push('without ITTEN_LOCK_DIR the directory is not $XDG_STATE_HOME/itten/locks');
     if (!lockDir({}).endsWith('/.local/state/itten/locks')) fails.push('without either variable the directory is not ~/.local/state/itten/locks');
 
+    // The sampler: a lock released between the listing and the read is no
+    // lock; a lock that cannot be read is '?', which counts as a stray.
+    {
+      const dir = join(tmp, 'sampler');
+      mkdirSync(dir, { recursive: true });
+      const gone = sampleOf(dir, ['timing-1.json']);
+      if (gone.n !== 0 || gone.phase !== null) fails.push(`sampler: a lock gone by the read gives ${JSON.stringify(gone)}, not no lock`);
+      writeFileSync(join(dir, 'timing-2.json'), '{"phase": "bench');
+      const torn = sampleOf(dir);
+      if (torn.n !== 1 || torn.phase !== '?') fails.push(`sampler: an unreadable lock gives ${JSON.stringify(torn)}, not one lock of phase '?'`);
+    }
+
     // One run, sampled from outside.
     for (const mode of ['on', 'off']) {
       const dir = join(tmp, `run-${mode}`);
@@ -67,12 +86,7 @@ export async function run() {
       const child = spawn(process.execPath, [ME, '--inspect', `http://127.0.0.1:${port}/fixtures/breakpoint-clean.html`, join(ROOT, 'dist', 'fixtures', `lock-${mode}`), mode], { env: { ...process.env, ITTEN_LOCK_DIR: dir }, stdio: ['ignore', 'pipe', 'inherit'] });
       let out = '';
       child.stdout.on('data', (d) => { out += d; });
-      const timer = setInterval(() => {
-        const names = lockIn(dir);
-        let phase = null;
-        if (names.length) { try { phase = JSON.parse(readFileSync(join(dir, names[0]), 'utf8')).phase; } catch { phase = '?'; } }
-        samples.push({ t: Date.now(), n: names.length, phase });
-      }, 20);
+      const timer = setInterval(() => samples.push(sampleOf(dir)), 20);
       const end = await ended(child);
       clearInterval(timer);
       if (end.code !== 0) { fails.push(`lock ${mode}: the run exited ${end.code ?? end.signal}`); continue; }

@@ -2,7 +2,7 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
-## 0.6.0 · 15 December 2026
+## 0.6.0 · 16 December 2026
 
 Itten now checks what the project's system file already declares and was never read: the measure, the ratio between groups, the grid, the colour roles and their shares, and how many typefaces draw the text. It adds a heading check, loads phone widths as a phone, and prints a rules brief for an agent to read before it writes UI. Every new check without its declaration in the system file reports nothing, or info against a cited rule; none brings a value of Itten's own.
 
@@ -18,6 +18,10 @@ Added:
 - Under 600 px (Android's compact width class, S25) a load is a phone's: touch, and `isMobile` in Chromium and WebKit, so the meta viewport, `(hover: none)` and `(pointer: coarse)` apply. Firefox has touch only. Resize passes stay desktop windows.
 - `inspector/brief.js`: the rules brief, from the system file, the overrides and the MUST rules of `protocol/03-craft.md`. The skill reads it before writing UI.
 - `fixtures/structure.html` and its twin, `scripts/structure-test.js`, and a mutation operator for each new check. The fixtures' system file gains an `accent` role with a 10% share. Its grid gains a two-column breakpoint at 700 px (the breakpoint fixtures' layout). Six test print specimens, and the fix fixtures' narrow pages, whose measure is what they test carry `data-itten-ignore="measure"`; the test print's section notes get a measure of 30rem; d03 is planted with `text-indent: 2px`, which moves its line and not its box. The timing, fluid and breakpoint pairs set their text in the text role (`#1A1A1A`, not `#111`).
+
+Fixed:
+
+- The lock test counted a lock released between its listing and its read as a lock outside its phase. It failed 0.5.4's Full check that way (one sample, 1 ms after the benchmark phase ended), so 0.5.4 was tagged but not released, and its fixes ship in this release. A lock gone by the read is now no lock; a lock that cannot be read still counts against the run, and the test checks both cases.
 
 The mutation floors of the seven new checks are 1.00, from a full run on GitHub (the new Mutation workflow, run on demand): 3,800 of 3,800 mutants caught, none of them on the clean page. The `typefaces` and `accent-share` operators plant at most 8 mutants a page, as many as a page-level finding names.
 

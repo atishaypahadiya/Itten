@@ -153,11 +153,11 @@
   "mutation": {
     "sample": {
       "source": "the tag's check, dist/mutation-sample/mutation.json",
-      "date": "2026-11-21",
-      "macos": "27.2",
+      "date": "2026-12-16",
+      "macos": "27.3",
       "seed": 1,
-      "mutants": 12,
-      "caught": 12
+      "mutants": 19,
+      "caught": 19
     },
     "full": {
       "source": "the Mutation workflow (.github/workflows/mutation.yml), run 49741589878: node scripts/mutation-test.js --pages 50 --slots 4 --seed 100",
