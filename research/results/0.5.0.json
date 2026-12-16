@@ -160,14 +160,13 @@
       "caught": 12
     },
     "full": {
-      "source": "node scripts/mutation-test.js --pages 50 --slots 4 --seed 100, before the tag; its log",
-      "date": "2026-11-19",
-      "dateZone": "Pacific time",
-      "macos": "27.2",
+      "source": "the Mutation workflow (.github/workflows/mutation.yml), run 49741589878: node scripts/mutation-test.js --pages 50 --slots 4 --seed 100",
+      "date": "2026-12-16",
+      "runner": "GitHub, ubuntu-24.04",
       "seed": 100,
       "perCheck": 200,
-      "mutants": 2400,
-      "caught": 2400
+      "mutants": 3800,
+      "caught": 3800
     },
     "fix": {
       "source": "node scripts/mutation-test.js --fix, before the tag; its log",

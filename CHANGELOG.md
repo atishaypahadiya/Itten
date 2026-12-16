@@ -19,6 +19,8 @@ Added:
 - `inspector/brief.js`: the rules brief, from the system file, the overrides and the MUST rules of `protocol/03-craft.md`. The skill reads it before writing UI.
 - `fixtures/structure.html` and its twin, `scripts/structure-test.js`, and a mutation operator for each new check. The fixtures' system file gains an `accent` role with a 10% share. Its grid gains a two-column breakpoint at 700 px (the breakpoint fixtures' layout). Six test print specimens, and the fix fixtures' narrow pages, whose measure is what they test carry `data-itten-ignore="measure"`; the test print's section notes get a measure of 30rem; d03 is planted with `text-indent: 2px`, which moves its line and not its box. The timing, fluid and breakpoint pairs set their text in the text role (`#1A1A1A`, not `#111`).
 
+The mutation floors of the seven new checks are 1.00, from a full run on GitHub (the new Mutation workflow, run on demand): 3,800 of 3,800 mutants caught, none of them on the clean page. The `typefaces` and `accent-share` operators plant at most 8 mutants a page, as many as a page-level finding names.
+
 The fast tier runs the new checks except `typefaces`, which needs the fonts pass.
 
 Baselines: a baseline written by 0.5 sees the new checks' findings as new; no fingerprint it holds changes. Under 600 px a page now loads as a phone, so a page that lays out differently with touch, or with its meta viewport applied, can gain or lose findings at those widths. On the fixtures, the 0.3.3 baseline still matches the test print with nothing new and nothing fixed.

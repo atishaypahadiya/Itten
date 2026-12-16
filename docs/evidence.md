@@ -55,12 +55,12 @@ The three reports hold the same <!--n:results.testPrint.sameFindings-->55<!--/n-
 
 ## Mutation testing
 
-`scripts/mutation-test.js` plants seeded defects in a clean page, with <!--n:mutation-operators-->12<!--/n--> operators, one per check under test.
+`scripts/mutation-test.js` plants seeded defects in a clean page, with <!--n:mutation-operators-->19<!--/n--> operators, one per check under test.
 
 | Measure | Result | Source | When and where | Does CI check it? |
 |---|---|---|---|---|
 | Sample at the tag: seed <!--n:results.mutation.sample.seed-->1<!--/n-->, one mutant per operator | <!--n:results.mutation.sample.caught-->12<!--/n--> of <!--n:results.mutation.sample.mutants-->12<!--/n--> caught | the tag's check, `dist/mutation-sample/mutation.json` | the tag's check | No. It runs in the local check. |
-| Full run: seed <!--n:results.mutation.full.seed-->100<!--/n-->, <!--n:results.mutation.full.perCheck-->200<!--/n--> mutants per check | <!--n:results.mutation.full.caught-->2,400<!--/n--> of <!--n:results.mutation.full.mutants-->2,400<!--/n--> caught | `node scripts/mutation-test.js --pages 50 --slots 4 --seed 100` | <!--n:results.mutation.full.date-->2026-11-19<!--/n--> Pacific time, Mac, before the tag; not run again at the tag | No. |
+| Full run: seed <!--n:results.mutation.full.seed-->100<!--/n-->, <!--n:results.mutation.full.perCheck-->200<!--/n--> mutants per check | <!--n:results.mutation.full.caught-->3,800<!--/n--> of <!--n:results.mutation.full.mutants-->3,800<!--/n--> caught | `node scripts/mutation-test.js --pages 50 --slots 4 --seed 100`, in the Mutation workflow (run 49741589878) | <!--n:results.mutation.full.date-->2026-12-16<!--/n-->, GitHub's ubuntu-24.04 runner, before the tag | No. It runs on demand. |
 | `itten fix` on fixable mutants, seed <!--n:results.mutation.fix.seed-->100<!--/n--> | px to rem <!--n:results.mutation.fix.pxToRem.clean-->24<!--/n--> of <!--n:results.mutation.fix.pxToRem.mutants-->24<!--/n-->, separator <!--n:results.mutation.fix.nbspSeparator.clean-->12<!--/n--> of <!--n:results.mutation.fix.nbspSeparator.mutants-->12<!--/n-->, reduced motion <!--n:results.mutation.fix.reducedMotion.clean-->12<!--/n--> of <!--n:results.mutation.fix.reducedMotion.mutants-->12<!--/n-->, to step <!--n:results.mutation.fix.toStep.clean-->9<!--/n--> of <!--n:results.mutation.fix.toStep.mutants-->11<!--/n--> | `node scripts/mutation-test.js --fix` | <!--n:results.mutation.fix.date-->2026-11-19<!--/n--> Pacific time, Mac, before the tag | No. |
 
 The floors in `fixtures/mutation/floors.json` are 1.00 for every check under test. The two `to-step` mutants that were not fixed were reverted, because the re-check still found the finding.
