@@ -14,7 +14,7 @@ import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from './lib/schema.js';
 import { rules } from './lib/rules.js';
-import { readArgs, bad as badUsage, badInput, inputJSON, inputText, outputPath } from '../inspector/usage.js';
+import { readArgs, bad as badUsage, badInput, inputJSON, inputText, outputPath, startedAsCommand } from '../inspector/usage.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SCHEMA = JSON.parse(readFileSync(join(ROOT, 'schema', 'overrides.schema.json'), 'utf8'));
@@ -84,7 +84,7 @@ export function checkFiles(json, md) {
   return { ok: true, errors: [], count: data.overrides.length };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedAsCommand(import.meta.url)) {
   const args = process.argv.slice(2);
   const SPEC = { name: 'overrides.js', usage: 'node itten/scripts/overrides.js render|validate|check [--in itten.overrides.json] [--out docs/itten-overrides.md]', flags: { in: 'value', out: 'value' }, positional: [1, 1] };
   const cmd = readArgs(args, SPEC)._[0];

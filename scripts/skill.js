@@ -13,6 +13,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readArgs } from '../inspector/usage.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SKILL = join(ROOT, 'skills', 'itten');
@@ -107,8 +108,7 @@ export function assemble({ root = ROOT, skill = SKILL } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  const bad = args.filter((a) => a !== '--write');
-  if (bad.length) { console.error(`skill.js: unknown argument ${bad.map((a) => `"${a}"`).join(', ')} (usage: node scripts/skill.js [--write])`); process.exit(64); }
+  readArgs(args, { name: 'skill.js', usage: 'node scripts/skill.js [--write]', flags: { write: 'flag' } });
   if (args.includes('--write')) assemble();
   const problems = check();
   for (const p of problems) console.error(`skills/itten: ${p}`);

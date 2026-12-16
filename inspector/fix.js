@@ -47,7 +47,7 @@ import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspect, systemErrors, VERSION, FAST_WIDTHS } from './inspect.js';
-import { badInput, inputJSON, inputFolder, outputPath, failureText, EXIT } from './usage.js';
+import { badInput, inputJSON, inputFolder, outputPath, failureText, help, EXIT } from './usage.js';
 import { findingsOf } from './finding.js';
 import { apply, revert, readIn, EditError } from './edits.js';
 import { attach, declarationOf, valuePlace, rulesOf, placeOf, notSource, fileOf, takersOf, conditionsOf } from './locate.js';
@@ -592,8 +592,9 @@ export async function fix(url, o = {}) {
   return result;
 }
 
+// Each flag, and whether it takes a value.
+const known = { root: 1, system: 1, out: 1, apply: 1, fast: 0, 'no-engines': 0, 'dry-run': 0 };
 function parseArgs(argv) {
-  const known = { root: 1, system: 1, out: 1, apply: 1, fast: 0, 'no-engines': 0, 'dry-run': 0 };
   const o = { _: [], bad: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -607,8 +608,10 @@ function parseArgs(argv) {
 
 const startedAsCommand = () => { try { return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } };
 if (startedAsCommand()) {
+  const HELP = { usage: 'node itten/inspector/fix.js <url> --root <dir> [--system itten.system.json] [--out itten-fix] [--fast] [--no-engines] [--dry-run] [--apply fixes.json]', flags: Object.fromEntries(Object.entries(known).map(([k, v]) => [k, v ? 'value' : 'flag'])), docs: 'docs/reference/fix.md' };
+  if (process.argv.slice(2).includes('--help')) help(HELP);
   const args = parseArgs(process.argv.slice(2));
-  const usage = 'Usage: node itten/inspector/fix.js <url> --root <dir> [--system itten.system.json] [--out itten-fix] [--fast] [--no-engines] [--dry-run] [--apply fixes.json]';
+  const usage = `Usage: ${HELP.usage}`;
   const bad = [...args.bad, ...(args._.length !== 1 ? [args._.length ? 'one URL only' : 'a URL'] : []), ...(!args.root ? ['--root'] : [])];
   if (bad.length) { console.error(`fix: ${bad.join('; ')}\n${usage}`); process.exit(EXIT.usage); }
   const SPEC = { name: 'fix.js' };

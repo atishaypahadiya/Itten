@@ -18,8 +18,9 @@
 // cannot be written, is bad input (64), and nothing is written.
 // Errors and warnings fail a run; info never does.
 
-import { readFileSync, statSync, accessSync, constants } from 'node:fs';
+import { readFileSync, statSync, accessSync, constants, realpathSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const EXIT = { ok: 0, failing: 1, refused: 2, partial: 3, usage: 64, input: 64, internal: 70, blocked: 75 };
 
@@ -57,8 +58,26 @@ export function parse(argv, { flags = {}, positional = [0, 0] } = {}) {
   return o;
 }
 
-// parse(), or the message, the usage line and exit 64.
+// --help: the usage line, the flags and where they are described, on stdout.
+export function helpText(spec = {}) {
+  const shape = { flag: '', value: ' <value>', optional: ' [<value>]', list: ' <value> (may repeat)' };
+  const flags = Object.entries(spec.flags ?? {}).map(([k, kind]) => `  --${k}${shape[kind] ?? ''}`);
+  return [`Usage: ${spec.usage ?? spec.name ?? 'itten'}`, ...(flags.length ? ['Flags:', ...flags, '  --help'] : ['Flags: --help']), ...(spec.docs ? [`See ${spec.docs}.`] : [])].join('\n');
+}
+export function help(spec) {
+  console.log(helpText(spec));
+  process.exit(EXIT.ok);
+}
+
+// Whether this module is the command that was run. The real paths are compared, so a command
+// started through a linked folder (itten/ a symbolic link to a checkout elsewhere) runs.
+export function startedAsCommand(moduleUrl) {
+  try { return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(moduleUrl)); } catch { return false; }
+}
+
+// --help, or parse(), or the message, the usage line and exit 64.
 export function readArgs(argv, spec = {}) {
+  if (argv.includes('--help')) help(spec);
   try { return parse(argv, spec); } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     bad(spec, e.message);

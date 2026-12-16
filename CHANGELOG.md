@@ -2,6 +2,25 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
+## 0.5.4 · 15 December 2026
+
+The five defects found in 0.5.0 while the README was rewritten. Nothing Itten measures or fingerprints changes; `--help` now exits 0.
+
+Fixed:
+
+- A report's `notJudged` note on timing said a timing finding counts only when "measured 3 times within 10%". It now gives the rule since 0.5: over its limit in all 3 measurements, on a machine with the load average below half the CPU count and no software renderer, and info when over it in some of them. The `timing` field's description in `schema/finding-itten.schema.json` said the same and is corrected the same way.
+- `ITTEN.md` gave the Action's `fail-on` default as `errors`; it is `warnings`, as `action.yml` has had it since 0.5. `scripts/docs-lint.js` now holds every default in that table to `action.yml`.
+- A finding's crop was taken at the first width it was seen at, even where all its elements were off the screen there: on TodoMVC's React example the sidebar's `target-size` crops, at 320 px, were blank. A crop now waits for a width where one of its elements is in view, at the same severity. A finding seen at no such width has no crop and says so in a new field, `notCropped`, shown in `report.html` where the crops would be. `scripts/crop-test.js`, with `fixtures/crop-offscreen.html`, holds both cases.
+- `scripts/serve.js`, started through a linked folder (`itten/` a symbolic link to a checkout elsewhere), exited at once with code 0 and served nothing, so the inspector after it exited 75. `scripts/overrides.js`, `scripts/telemetry.js` and `scripts/compare-versions.mjs` did the same. Each now compares real paths, as the inspector, `fix.js` and `packets.js` did, through one function, `startedAsCommand` in `inspector/usage.js`.
+- No command answered `--help`. Every command now prints its usage line and its flags on stdout, names the reference page that describes them where there is one, and exits 0, running nothing else. The exit test runs `--help` on every command, and the user-facing ones again through a linked folder.
+- `packets.js` printed "Usage: Usage:" before its usage line on a bad command line.
+
+Baselines: nothing moves.
+
+Exit codes: `--help` exits 0, where before it was an unknown flag and exited 64. Nothing else moves.
+
+Contract: `finding/1` and `report/1` are byte for byte as in 0.5.3, and as released in 0.3.5, where Kerckhoffs and Erlang pin them. Itten's extension (`schema/finding-itten.schema.json`) gains the optional `notCropped`, and its `timing` description is corrected.
+
 ## 0.5.3 · 10 December 2026
 
 The fix test no longer fails on a loaded machine, and three tests no longer miss the end of a command's output. Nothing Itten measures, prints for a run, fingerprints or exits with changes.

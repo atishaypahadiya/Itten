@@ -7,10 +7,10 @@ This tutorial takes a built site in a folder of your project to a list of findin
 <!-- blocks: network -->
 ```bash
 git submodule add https://github.com/atishaypahadiya/Itten itten
-git -C itten checkout v0.5.3
+git -C itten checkout v0.5.4
 ```
 
-If the project is not a git repository, `git clone --branch v0.5.3 https://github.com/atishaypahadiya/Itten itten` does the same.
+If the project is not a git repository, `git clone --branch v0.5.4 https://github.com/atishaypahadiya/Itten itten` does the same.
 
 **2. Install Playwright and Chromium** into `itten/`. Nothing is installed globally:
 
@@ -70,4 +70,4 @@ kill $SERVER
 
 Add `itten-report/` to `.gitignore`. From here, [`ITTEN.md`](../ITTEN.md) covers a system file of your own, the Action and `itten fix`.
 
-**If it stops.** There is no `--help`: an unknown flag exits 64 and prints the usage line, and the [reference](reference/inspect.md) lists every flag. Exit 75 means the page did not answer or answered with a server error; check that the server in step 3 is still running. In 0.5.0 that server exits at once, without a message, when `itten/` is a symbolic link to a checkout elsewhere; a submodule or a copy works. A `page-load` error names a request that failed. Serve the folder the site expects as its root, or the page measured is its error state.
+**If it stops.** `--help` prints the usage and the flags, and the [reference](reference/inspect.md) describes each. Exit 75 means the page did not answer or answered with a server error; check that the server in step 3 is still running. A `page-load` error names a request that failed. Serve the folder the site expects as its root, or the page measured is its error state.

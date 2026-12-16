@@ -1,6 +1,6 @@
 # Limits
 
-This page states what a run of Itten 0.5.3 covers, as what it measures and where. The [roadmap](../../ROADMAP.md) says which of these the next versions widen.
+This page states what a run of Itten 0.5.4 covers, as what it measures and where. The [roadmap](../../ROADMAP.md) says which of these the next versions widen.
 
 - **Sessions.** Each page loads as a first-time visitor sees it, in a fresh browser context, with only the cookies and storage the page sets during the run. Pages behind a login wait for a later version; the roadmap has yet to schedule them.
 - **States.** A run measures each page in its default state. It hovers, focuses and clicks only in the motion pass, to start motion. Layouts for hover, focus, error, empty and loading states are an idea in `ROADMAP.md`.
@@ -12,13 +12,3 @@ This page states what a run of Itten 0.5.3 covers, as what it measures and where
 - **`itten fix` on real sites.** Its written fixes are tested on Itten's own fixtures and mutants. On two real sites it ran with `--dry-run`, which plans fixes and writes none.
 - **What CI runs.** The fixtures, the Action's tests, the skill and the documentation run in CI, on every push and pull request. The other gates run in the local check, on one Mac.
 - **Load on your site.** A run loads a page many times, once for each width of each pass, so anything the page sends on load is sent each time. Inspect pages you are entitled to load that often. Every request in a run comes from the page; Itten's own code talks only to the browsers it drives.
-
-## Fixes due in the next release
-
-`ROADMAP.md` lists five defects in 0.5.0, still in 0.5.3, found while this documentation was written:
-
-- `ITTEN.md` gives the Action's `fail-on` default as `errors`. `action.yml`'s `warnings` is the one that applies.
-- A report's `notJudged` note says a timing finding needs three measurements "within 10%". [Timing](timing.md) describes the rule that applies.
-- A crop taken at a width where its element sits off the screen is blank. The finding's message and selector still name the element.
-- `scripts/serve.js`, started through a symbolic link to a checkout elsewhere, exits at once with code 0. Add Itten as a submodule or a copy, as the [tutorial](../tutorial.md) does.
-- Each command answers `--help` with exit 64 and its usage line. The [reference](../reference/README.md) lists every flag.

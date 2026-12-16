@@ -2,11 +2,11 @@
 
 [Lighthouse](https://github.com/GoogleChrome/lighthouse) and [pa11y](https://github.com/pa11y/pa11y) are two tools a reader may already run on a page. Their columns come from their own READMEs, read at commits [`ed5eb55`](https://github.com/GoogleChrome/lighthouse/blob/ed5eb559f5bb2422df28ec5f80766909acc3a460/readme.md) and [`5c3b418`](https://github.com/pa11y/pa11y/blob/5c3b4182f752cd145849f5b0fafd5cbbaa4f3da6/README.md) on 27 November 2026.
 
-| | Lighthouse | pa11y | Itten 0.5.3 |
+| | Lighthouse | pa11y | Itten 0.5.4 |
 |---|---|---|---|
 | What it judges | Performance, accessibility, best practices and SEO | Accessibility, against WCAG 2 A, AA or AAA, with HTML_CodeSniffer or axe | Layout, lines of text, contrast against rendered pixels, motion, and the project's own scales |
 | Install | `npm install -g lighthouse`; also in Chrome DevTools and as an extension | `npm install -g pa11y` | A git submodule or `gh skill install`; not on npm |
-| Help on the command line | `--help` | `--help` | None; an unknown flag prints the usage line |
+| Help on the command line | `--help` | `--help` | `--help`: the usage and the flags |
 | Widths | One emulated mobile or desktop screen | One viewport, set in its options | Four by default and the widths either side of each breakpoint; <!--n:full-widths-->41<!--/n--> with `--full` |
 | Browsers | Chrome | The browser Puppeteer drives | Chromium; WebKit and Firefox repeat the layout checks |
 | Pages behind a login | A guide in its docs | Actions (click, fill a field, wait) and request headers | None |

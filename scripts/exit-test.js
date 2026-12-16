@@ -26,7 +26,7 @@
 
 import { join, dirname } from 'node:path';
 import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +87,29 @@ export async function run() {
       if (existsSync(out)) fails.push(`${c} --no-such-flag left a report in --out`);
     }
     if (readdirSync(tmp).length) fails.push(`commands given an unknown flag wrote files: ${readdirSync(tmp).join(', ')}`);
+
+    // --help: the usage and the flags on stdout, exit 0, quickly, with nothing made.
+    const helpDir = join(tmp, 'help');
+    mkdirSync(helpDir);
+    for (const c of [...commands(), 'scripts/compare-versions.mjs']) {
+      const t = Date.now();
+      const r = spawnSync(process.execPath, [join(ROOT, c), '--help'], { cwd: helpDir, encoding: 'utf8', timeout: 20000, env: { ...process.env, GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '' } });
+      if (r.status !== 0) fails.push(`${c} --help exits ${r.status ?? r.signal}, not 0 (${(r.stderr || '').split('\n')[0]})`);
+      else if (!/^Usage: /.test(r.stdout)) fails.push(`${c} --help does not print its usage: ${r.stdout.slice(0, 120)}`);
+      if (Date.now() - t > 8000) fails.push(`${c} --help took ${Math.round((Date.now() - t) / 1000)} s: it ran something first`);
+    }
+    if (readdirSync(helpDir).length) fails.push(`commands given --help wrote files: ${readdirSync(helpDir).join(', ')}`);
+
+    // Through a linked folder (itten/ a symbolic link to this checkout), as a project may hold it: a
+    // command that compared the path it was started by with its own real path took itself for an
+    // import, did nothing and exited 0.
+    const project = join(tmp, 'linked');
+    mkdirSync(project);
+    symlinkSync(ROOT, join(project, 'itten'));
+    for (const c of ['inspector/inspect.js', 'inspector/fix.js', 'inspector/packets.js', 'scripts/serve.js', 'scripts/overrides.js', 'scripts/telemetry.js', 'scripts/compare-versions.mjs']) {
+      const r = spawnSync(process.execPath, [join('itten', c), '--help'], { cwd: project, encoding: 'utf8', timeout: 20000 });
+      if (r.status !== 0 || !/^Usage: /.test(r.stdout)) fails.push(`itten/${c} through a linked folder: exits ${r.status ?? r.signal} and prints ${JSON.stringify(r.stdout.slice(0, 60))}, not its usage`);
+    }
 
     // Not spawnSync: this process serves the pages, and must go on answering.
     const node = (args, out) => new Promise((done) => {
@@ -178,6 +201,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   readArgs(process.argv.slice(2), { name: 'exit-test.js', usage: 'node scripts/exit-test.js' });
   const fails = await run();
   for (const f of fails) console.log(`FAIL  ${f}`);
-  console.log(fails.length ? `${fails.length} failure(s).` : 'Every command refuses an unknown flag with 64 and runs nothing; the inspector exits 0, 1, 3, 64, 70 and 75 as the shared codes say.');
+  console.log(fails.length ? `${fails.length} failure(s).` : 'Every command refuses an unknown flag with 64 and answers --help with 0, running nothing, also through a linked folder; the inspector exits 0, 1, 3, 64, 70 and 75 as the shared codes say.');
   process.exit(fails.length ? 1 : 0);
 }

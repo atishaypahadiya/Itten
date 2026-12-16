@@ -21,6 +21,7 @@
 //    repository's README is), and every mermaid block parsed by mermaid in
 //    Chromium, since GitHub draws mermaid in the browser and the API does not
 //    parse it.
+// 5. ITTEN.md's table of the Action's inputs against the defaults in action.yml.
 //
 // The tools are pinned in scripts/docs/ (bash scripts/docs/setup.sh installs
 // them). Exit codes: 0, all pass; 1, one fails; 64, bad usage.
@@ -118,6 +119,19 @@ if (blocks.length) {
     }
     if (bad) failed.push('mermaid'); else console.log(`mermaid: passed. ${blocks.length} block(s) parse.`);
   } finally { await browser.close(); }
+}
+
+// 5. ITTEN.md's table of the Action's inputs against action.yml: a default written in the table is the
+// default the Action has. 0.5.0 to 0.5.3 gave fail-on as errors there while the Action used warnings.
+{
+  const yml = readFileSync(join(ROOT, 'action.yml'), 'utf8');
+  const inputs = yml.split(/^inputs:/m)[1].split(/^[a-z]+:/m)[0];
+  const defaults = Object.fromEntries([...inputs.matchAll(/^ {2}([a-z-]+):\n((?: {4}.*\n)+)/gm)].map(([, k, body]) => [k, /^ {4}default: ?(.*)$/m.exec(body)?.[1].trim().replace(/^['"]|['"]$/g, '') ?? '']));
+  const rows = [...readFileSync(join(ROOT, 'ITTEN.md'), 'utf8').matchAll(/^\| `([a-z-]+)` \| `([^`|]*)` \|/gm)].filter(([, k]) => k in defaults);
+  const wrong = rows.filter(([, k, v]) => defaults[k] !== '' && defaults[k] !== v);
+  for (const [, k, v] of wrong) console.error(`ITTEN.md: the Action input ${k} defaults to ${defaults[k]} in action.yml, not ${v}`);
+  if (wrong.length || !rows.length) failed.push('action inputs');
+  else console.log(`Action inputs: passed. ${rows.length} defaults in ITTEN.md match action.yml.`);
 }
 
 console.log(failed.length ? `Documentation lint: ${failed.length} failed (${failed.join(', ')}).` : 'Documentation lint: all passed.');

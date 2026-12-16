@@ -118,7 +118,7 @@ jobs:
           persist-credentials: false
       # Build the site here if it needs building, for example:
       # - run: npm ci && npm run build
-      - uses: atishaypahadiya/itten@v0.5.3  # or pin the release's commit SHA
+      - uses: atishaypahadiya/itten@v0.5.4  # or pin the release's commit SHA
         with:
           static-dir: dist
           pages: |
@@ -139,7 +139,7 @@ The other inputs:
 | `pages` | `/` | Paths relative to the served root or `url`, one per line or comma-separated. Inspect each distinct template. |
 | `system` | `itten.system.json` if present | The system file. `none` runs in distinct-value mode. An invalid file fails the run. |
 | `mode` | `quick` | `quick`: 320, 768, 1440 and 1920 px, and the width on each side of every breakpoint between them. `full`: every 40 px from 320 to 1920 px. |
-| `fail-on` | `errors` | `errors`, `warnings` or `never`. With a baseline, only findings that are new or more severe count. |
+| `fail-on` | `warnings` | `errors`, `warnings` or `never`. With a baseline, only findings that are new or more severe count. Before 0.5 the default was `errors`. |
 | `baseline` | `itten-baseline.json` | The committed list of known findings. |
 | `write-baseline` | `false` | `true` writes a fresh `itten-baseline.json` for these pages into the artifact. |
 | `overrides` | `itten.overrides.json` | Validated when it exists (see Overrides). |
@@ -170,7 +170,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: atishaypahadiya/itten@v0.5.3
+      - uses: atishaypahadiya/itten@v0.5.4
         with:
           static-dir: dist
           mode: full
@@ -191,7 +191,7 @@ jobs:
         with:
           pattern: itten-shard-*
           path: itten-shards
-      - uses: atishaypahadiya/itten@v0.5.3
+      - uses: atishaypahadiya/itten@v0.5.4
         with:
           static-dir: dist
           mode: full

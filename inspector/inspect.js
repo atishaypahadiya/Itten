@@ -1233,8 +1233,13 @@ async function inspectRun(url, o = {}) {
         if (isNew) it.message = `After resize from ${pass.resize[0]} to ${pass.resize[1]} px: ${raw.message}`;
         (it.resize ??= []).push({ from: pass.resize[0], to: pass.resize[1], engine: pass.engine || 'chromium' });
       }
-      const wantCrop = (isNew || upgrade || (pass.engine && pass.engine !== 'chromium' && !it.crops.some((c) => c.engine === pass.engine) && !cropQueue.some((q) => q.it === it && q.pass.engine === pass.engine))) && raw.severity !== 'info';
-      if (wantCrop) { const q = { it, pass, raw }; cropQueue.push(q); return q; }
+      let wantCrop = (isNew || upgrade || (pass.engine && pass.engine !== 'chromium' && !it.crops.some((c) => c.engine === pass.engine) && !cropQueue.some((q) => q.it === it && q.pass.engine === pass.engine))) && raw.severity !== 'info';
+      // A crop where none of the finding's elements is in view is blank (TodoMVC's sidebar, at left: -300px below
+      // 899 px, was cropped at 320 px): it waits for a sighting at the same severity where one is.
+      const seenInView = elementsInView(raw.elements, pass.w);
+      if (wantCrop && !seenInView) { it.cropWaits = true; wantCrop = false; }
+      else if (!wantCrop && it.cropWaits && seenInView && raw.severity === it.severity && raw.severity !== 'info') wantCrop = true;
+      if (wantCrop) { delete it.cropWaits; const q = { it, pass, raw }; cropQueue.push(q); return q; }
       return null;
     };
     // A finding judged across the sweep: seen at a list of widths. Its
@@ -1381,6 +1386,11 @@ async function inspectRun(url, o = {}) {
     }
 
     // ------------------------------------------------ phase 4: crops
+    for (const it of issues.values()) {
+      if (!it.cropWaits) continue;
+      delete it.cropWaits;
+      if (!cropQueue.some((q) => q.it === it)) it.notCropped = 'None of its elements was in view at any width it was seen at, so it has no crop.';
+    }
     t0 = Date.now();
     const cropsDone = phase('crops');
     let cropCount = 0;
@@ -1616,7 +1626,7 @@ async function inspectRun(url, o = {}) {
       notJudged: [
         ...(health.retried.length ? [`The server failed ${plural(health.retried.length, 'job')} once; each was run again, and the second run is the one reported: ${nameJobs(health.retried)}.`] : []),
         ...(fluidity === 'unknown' ? [`Fluidity: ${plural(widths.length, 'width')} measured (${rangeText(widths)} px), and a value is fluid when it takes three or more values across the sweep, so whether a spacing or type value is fixed or follows the viewport is unknown. Not reported from this run: fixed values off the spacing or type scale, and spacing in px. Measure three or more widths (quick mode, --fast or --full) to judge them.`] : []),
-        ...([...issues.values()].some((i) => i.timing?.reliable === false) ? [`Timing: ${plural([...issues.values()].filter((i) => i.timing?.reliable === false).length, 'finding')} that rest on a measured time are reported as info, timing unreliable (each says why; the machine is in environment.timing). A timing finding counts only when measured ${RUNS} times within 10%, with the load average below half the CPU count and no software renderer.`] : []),
+        ...([...issues.values()].some((i) => i.timing?.reliable === false) ? [`Timing: ${plural([...issues.values()].filter((i) => i.timing?.reliable === false).length, 'finding')} that rest on a measured time are reported as info, timing unreliable (each says why; the machine is in environment.timing). A timing finding counts only when it is over its limit in all ${RUNS} measurements, with the load average below half the CPU count and no software renderer; over it in some of them, it is info.`] : []),
         ...(fast ? ['The fast tier, after a change: Chromium only, light, 100% text, at ' + rangeText(widths) + ' px, layout and line checks only. Not run: contrast and fonts, 200% text, device pixel ratio 2, the resize pass, WebKit and Firefox, and motion. Run quick mode for those.']
           : passes.size < PASSES.length ? [`Only some passes ran (${[...passes].join(', ')}); not run: ${PASSES.filter((p) => !passes.has(p)).join(', ')}.`] : []),
         `Insides of drawn content: svg, canvas, img, video, picture, iframe, object, embed, math, audio, and role="img" (mark a diagram drawn with HTML elements role="img"). Their outer boxes are measured. A figure's tables, text and caption are measured like the rest of the page. Skipped on this page: ${coverage.graphics} graphics.`,
@@ -1704,6 +1714,14 @@ async function inspectRun(url, o = {}) {
 // The phases that time things (the benchmark, the watch load, motion) must
 // run alone: no other phase overlaps them and no other browser context is
 // open when they start. Returns what broke that, as sentences.
+// Whether any of a finding's elements has a box inside the page's width and below its top: a crop of
+// elements that are all off to a side or above it (a drawer at left: -300px) shows nothing. A finding
+// without element boxes is in view.
+export function elementsInView(elements, width) {
+  const rects = (elements ?? []).map((e) => e.rect).filter((r) => Array.isArray(r) && r.length === 4);
+  return !rects.length || rects.some(([x, y, w, h]) => w > 0 && h > 0 && x + w > 0 && x < width && y + h > 0);
+}
+
 export const TIMING_PHASES = ['benchmark', 'watch load', 'motion'];
 export function phaseOverlaps(phases) {
   const out = [];
@@ -2942,6 +2960,7 @@ const CLI = {
     'wait-for': 'value', settle: 'value', 'reference-index': 'value', 'slow-to': 'value', watchdog: 'value',
     baseline: 'value', page: 'value', 'write-baseline': 'optional', 'fail-on': 'value',
   },
+  docs: 'docs/reference/inspect.md',
 };
 const parseWidths = (s) => {
   if (s.includes(':')) { const [a, b, st] = s.split(':').map(Number); const out = []; for (let w = a; w <= b; w += st) out.push(w); return out; }

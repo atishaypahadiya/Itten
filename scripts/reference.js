@@ -240,7 +240,7 @@ const usageLine = (/usage: '([^']+)'/.exec(INSPECT.slice(INSPECT.indexOf('const 
 files['inspect.md'] = [
   HEAD('The inspector', '`inspector/inspect.js`'),
   '## Usage', '', '```text', usageLine, '```', '',
-  'An unknown flag, or a flag without its value, exits 64 and runs nothing. There is no `--help` flag.', '',
+  'An unknown flag, or a flag without its value, exits 64 and runs nothing. `--help` prints the usage and the flags and exits 0.', '',
   '## Flags', '',
   table(['Flag', 'Kind', 'Default', 'Description', 'Described in'], Object.entries(inspectFlags).map(([f, k]) => {
     const d = flagDocs.get(f);
@@ -308,7 +308,7 @@ const BUILD = /^const BUILD_DIRS = new Set\(\[((?:'[^']+', )+'[^']+')\]\);/m.exe
 files['fix.md'] = [
   HEAD('itten fix', '`inspector/fix.js`'),
   '## Usage', '', '```text', fixUsage, '```', '',
-  'An unknown flag, a missing URL or `--root`, or a `--root` that is not a folder exits 64. There is no `--help` flag.', '',
+  'An unknown flag, a missing URL or `--root`, or a `--root` that is not a folder exits 64. `--help` prints the usage and the flags and exits 0.', '',
   '## Flags', '',
   table(['Flag', 'Kind'], Object.entries(fixFlags).map(([f, k]) => [code(`--${f}`), KIND[k]])), '',
   '## Exit codes', '',

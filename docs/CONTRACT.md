@@ -1,6 +1,6 @@
 # Contract
 
-What the Itten inspector needs, what it does while it runs, and what it leaves behind. This describes Itten 0.5.3. Where the roadmap changes something, the change is noted.
+What the Itten inspector needs, what it does while it runs, and what it leaves behind. This describes Itten 0.5.4. Where the roadmap changes something, the change is noted.
 
 ## Invocation
 
@@ -70,7 +70,7 @@ Every Itten command uses these, shared with Kerckhoffs and Erlang (`inspector/us
 
 | Code | Meaning |
 |---|---|
-| 0 | `complete`, and no failing finding. Also `--version`, a valid `--validate`, and a shard. |
+| 0 | `complete`, and no failing finding. Also `--version`, `--help`, a valid `--validate`, and a shard. |
 | 1 | Failing findings, whether the run is `complete` or `partial`. For `--validate`, a file that is not valid; for `fix.js`, a fix that was reverted; for a test or the check, a failure. |
 | 2 | `refused`: a guard declined to run, and nothing was judged. |
 | 3 | `partial`, and no failing finding. |

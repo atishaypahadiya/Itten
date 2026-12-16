@@ -24,14 +24,11 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { readArgs } from '../inspector/usage.js';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
-const unknown = args.filter((a) => a.startsWith('--') && a !== '--list');
-if (unknown.length) {
-  console.error(`readme-numbers.js: unknown flag ${unknown[0]}\nusage: node scripts/readme-numbers.js [file.md ...] [--list]`);
-  process.exit(64);
-}
+readArgs(args, { name: 'readme-numbers.js', usage: 'node scripts/readme-numbers.js [file.md ...] [--list]', flags: { list: 'flag' }, positional: [0, Infinity] });
 const named = args.filter((a) => !a.startsWith('--'));
 const FILES = named.length ? named : ['README.md', 'docs/tutorial.md', 'docs/evidence.md', ...readdirSync(join(ROOT, 'docs/explanation')).filter((n) => n.endsWith('.md')).sort().map((n) => `docs/explanation/${n}`)];
 const LIST = args.includes('--list');

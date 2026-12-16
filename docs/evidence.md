@@ -15,7 +15,7 @@ Quick mode's findings by check: `spacing-unit` <!--n:results.todomvc.quick.byChe
 
 - **True, and checked against the page.** The `target-size` errors are the sidebar's links, 16 px tall and 20 px apart from 899 px up; a screenshot at 1440 px shows them. The `text-resize` and `spacing-unit` warnings are font sizes and margins set in px in TodoMVC's CSS. The `spacing-scale` warning is the browser's `0.67em` heading margin on an 80 px heading, 53.6 px. The hairlines are dashed `hr` borders at fractional positions.
 - **Measured right, but meant.** The two `overflow` errors are text placed outside its box on purpose: the `todos` heading sits above its card (`position: absolute; top: -140px`), and a quotation's credit sits below the quotation.
-- **A defect in 0.5.0.** The crops of the sidebar's findings were taken at 320 px, where the sidebar is off the screen (`left: -300px`), so they are blank. `ROADMAP.md` lists it for the next release.
+- **A defect in 0.5.0, fixed in 0.5.4.** The crops of the sidebar's findings were taken at 320 px, where the sidebar is off the screen (`left: -300px`), so they were blank. Since 0.5.4 a crop waits for a width where one of its elements is in view, and a finding seen at no such width says so instead.
 - **First served wrongly.** Served from the example's own folder, the page asked for `/learn.json` and got a 404; Itten reported it as a `page-load` error and warned that the page measured might be an error state. Served from the repository's root, as the site is, the request succeeds and a sidebar appears.
 - **Not verified.** The deployed site, todomvc.com, was not inspected. Timed findings could not count on the busy Mac, and none was raised. Only the empty list was inspected.
 
@@ -98,4 +98,4 @@ CI does not repeat this comparison; the `Compare versions` workflow runs it when
 | Exit codes | The local check | A command runs on a flag it does not know, or an exit code is not the shared one for its report. |
 | Mutation sample | The local check | A mutant of the sample is missed, the clean page reports something, or a mutant that changes nothing counts as caught. |
 
-The local check is `npm run check`. The Full check workflow runs it in CI on every `v*` tag, in three parts side by side, except the timing test and the frozen captures, which need a GPU. It has more parts than this table; the head of `scripts/check.js` lists them all. There are <!--n:test-scripts-->29<!--/n--> test scripts in `scripts/`.
+The local check is `npm run check`. The Full check workflow runs it in CI on every `v*` tag, in three parts side by side, except the timing test and the frozen captures, which need a GPU. It has more parts than this table; the head of `scripts/check.js` lists them all. There are <!--n:test-scripts-->30<!--/n--> test scripts in `scripts/`.

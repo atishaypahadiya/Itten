@@ -461,6 +461,16 @@ try {
   fail('Ignore', `the ignore test could not run: ${e.message.split('\n')[0]}`);
 }
 
+// ------------------------------------------------------------ Crops in view
+// A finding is cropped where its elements are in view, or says that none
+// was (fixtures/crop-offscreen.html, scripts/crop-test.js).
+try {
+  const { run: cropTest } = await import('./crop-test.js');
+  for (const f of await cropTest()) fail('Crops', f);
+} catch (e) {
+  fail('Crops', `the crop test could not run: ${e.message.split('\n')[0]}`);
+}
+
 // -------------------------------------------------------- Moving background
 // A contrast finding over a canvas that keeps drawing is marked and judged
 // across fixed frames, so it matches between runs like any other; one that

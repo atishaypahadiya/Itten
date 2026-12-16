@@ -224,9 +224,10 @@ export async function packets(url, o = {}) {
 
 const CLI = {
   name: 'packets',
-  usage: 'Usage: node itten/inspector/packets.js <url> --root <dir> [--system itten.system.json] [--report report.json] [--out itten-packets] [--fast] [--no-engines] [--codeowners <file>]',
+  usage: 'node itten/inspector/packets.js <url> --root <dir> [--system itten.system.json] [--report report.json] [--out itten-packets] [--fast] [--no-engines] [--codeowners <file>]',
   positional: [1, 1],
   flags: { root: 'value', system: 'value', report: 'value', out: 'value', fast: 'flag', 'no-engines': 'flag', codeowners: 'value' },
+  docs: 'docs/reference/packets.md',
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {

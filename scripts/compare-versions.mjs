@@ -15,10 +15,9 @@
 
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { readBaseline, compare, pageKey } from '../inspector/baseline.js';
 import { findingsOf } from '../inspector/finding.js';
-import { badInput, inputFolder, outputPath } from '../inspector/usage.js';
+import { badInput, inputFolder, outputPath, startedAsCommand, helpText } from '../inspector/usage.js';
 
 export const TIMING = new Set(['motion-timing', 'motion-layout', 'reduced-motion', 'flash', 'frame-timing']);
 
@@ -94,7 +93,9 @@ export function compareVersions(dir, { a, b }) {
 }
 
 function main(argv) {
-  const usage = 'Usage: node scripts/compare-versions.mjs <dir> --a <label> --b <label> [--out new.md] [--crops <dir>]';
+  const spec = { usage: 'node scripts/compare-versions.mjs <dir> --a <label> --b <label> [--out new.md] [--crops <dir>]', flags: { a: 'value', b: 'value', out: 'value', crops: 'value' } };
+  if (argv.includes('--help')) { console.log(helpText(spec)); return 0; }
+  const usage = `Usage: ${spec.usage}`;
   const o = { dir: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
@@ -115,4 +116,4 @@ function main(argv) {
   return r.sameBuild ? 0 : 1;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (startedAsCommand(import.meta.url)) process.exitCode = main(process.argv.slice(2));
