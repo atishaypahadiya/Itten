@@ -55,6 +55,7 @@ const fixableSize = (v) => { const w = stepsWithin(SIZES, v, 1); return w.length
 const rem = (px) => `${Number((px / 16).toFixed(4))}rem`;
 const WIDTHS = [null, '(max-width: 500px)', '(min-width: 1200px)'];
 const at = (media, css) => (media ? `@media ${media} { ${css} }` : css);
+const RUNNING = 'A paragraph long enough to run to several lines at any width, so that the length of its lines can be measured: the characters in each line but the last, averaged over the lines. The column it sits in decides that length, and the system says how long a line of running text should be.';
 
 // Each operator: the check that must catch it, a slot's clean markup and
 // rule, and mutate(), which returns the defect: css to add after the clean
@@ -117,6 +118,46 @@ export const OPERATORS = [
     markup: () => '<p class="small byline"><span class="whole">Ada Lovelace</span>&nbsp;· 1843</p>',
     clean: () => '',
     mutate: (r) => { const n = r.pick(['Ada Lovelace', 'Bouvard', 'Le Verrier']), y = r.pick(['1843', '1821', 'notes A to G']); return { markup: `<p class="small byline"><span class="whole">${n}</span> · ${y}</p>`, media: null, what: 'an ordinary space before "·", in a box as wide as its first item', fixable: 'nbsp-separator' }; } },
+  // The checks against what the project declared (0.6). Page-level checks
+  // (typefaces, accent-share) name at most 8 elements, so with more slots a
+  // page catches at most 8 of them.
+  { id: 'short-measure', check: 'measure',
+    markup: () => `<p class="run">${RUNNING}</p>`,
+    clean: (S) => `${S} .run { max-width: 36em; }`,
+    mutate: (r, S) => { const v = r.pick([14, 16, 18, 20]), media = r.pick([null, '(min-width: 1200px)']); return { css: at(media, `${S} .run { max-width: ${v}em; }`), media, what: `max-width: ${v}em, under 45 characters a line`, fixable: null }; } },
+  { id: 'heading-larger', check: 'heading-order',
+    markup: () => '<h2 class="hd">A section</h2><h3 class="sub">Its part</h3>',
+    clean: (S) => `${S} .hd { font-size: 1rem; line-height: 1.25rem; font-weight: 600; } ${S} .sub { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 400; }`,
+    mutate: (r, S) => { const [size, lh] = r.pick([[1.5, 2], [4, 4.5]]), media = r.pick(WIDTHS); return { css: at(media, `${S} .sub { font-size: ${size}rem; line-height: ${lh}rem; font-weight: 600; }`), media, what: `the h3 at ${size * 16} px, larger than its 16 px h2`, fixable: null }; } },
+  { id: 'groups-close', check: 'group-ratio',
+    markup: () => '<div class="g"><p>The first group.</p><p>Its second line.</p></div><div class="g"><p>The second group.</p><p>Its second line.</p></div>',
+    clean: (S) => `${S} .g { display: flex; flex-direction: column; gap: 0.5rem; } ${S} .g + .g { margin-top: 1rem; }`,
+    mutate: (r, S) => {
+      const between = r.pick([true, false]), v = between ? r.pick([0.5, 0.75]) : r.pick([0.75, 1]), media = r.pick(WIDTHS);
+      return between
+        ? { css: at(media, `${S} .g + .g { margin-top: ${v}rem; }`), media, what: `${v * 16} px between groups with 8 px inside them`, fixable: null }
+        : { css: at(media, `${S} .g { gap: ${v}rem; }`), media, what: `${v * 16} px inside groups 16 px apart`, fixable: null };
+    } },
+  { id: 'off-margin', check: 'grid',
+    markup: () => '<p class="edge">A line at the grid\'s margin.</p>',
+    clean: () => '',
+    mutate: (r, S) => { const v = r.pick([0.5, 0.75]), side = r.pick(['left', 'right']), media = r.pick([null, '(max-width: 500px)']); return { css: at(media, `${S} .edge { margin-${side}: -${v}rem;${side === 'right' ? ' text-align: right;' : ''} }`), media, what: `margin-${side}: -${v * 16} px, the text ${16 - v * 16} px from the screen's ${side} edge at 320 px`, fixable: null }; } },
+  { id: 'off-role-colour', check: 'undeclared-colour',
+    markup: () => '<p class="hue">A line in the text colour.</p>',
+    clean: () => '',
+    mutate: (r, S) => {
+      const kind = r.pick(['color', 'background', 'border-bottom']), media = r.pick(WIDTHS);
+      const c = r.pick(kind === 'color' ? ['#2E2E2E', '#3A3A3A', '#1A2A3A'] : kind === 'background' ? ['#F5F5F5', '#EAEAEA', '#FFF8E0'] : ['#CCCCCC', '#B0B0B0', '#3060C0']);
+      return { css: at(media, `${S} .hue { ${kind}: ${kind === 'border-bottom' ? `1px solid ${c}` : c}; }`), media, what: `${kind} ${c}, none of the roles`, fixable: null };
+    } },
+  { id: 'accent-flood', check: 'accent-share',
+    markup: () => '<div class="mark"></div>',
+    clean: (S) => `${S} .mark { width: 3rem; height: 0.5rem; background: #2B5CB8; }`,
+    mutate: (r, S) => { const h = r.pick([40, 48, 64]); return { css: `${S} .mark { width: 100%; height: ${h}rem; }`, media: null, what: `the accent over a block ${h * 16} px tall, far over its 10% share`, fixable: null }; } },
+  { id: 'extra-faces', check: 'typefaces',
+    markup: () => '<p class="small">Set in <span class="fa">one face</span> and <span class="fb">another</span>.</p>',
+    clean: () => '',
+    mutate: (r, S) => { const [a, b] = r.pick([['serif', 'monospace'], ['monospace', 'serif']]); return { css: `${S} .fa { font-family: ${a}; } ${S} .fb { font-family: ${b}; }`, media: null, what: `${a} and ${b} beside the text face: three typefaces`, fixable: null }; } },
 ];
 // The control: a mutant that changes nothing. It must be reported missed.
 export const IDENTITY = { id: 'identity', check: 'spacing-scale',

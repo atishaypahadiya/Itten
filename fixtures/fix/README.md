@@ -33,3 +33,5 @@ written, and one size off the scale, and `reach/twin/` is the page as `itten fix
   are decoys and must not be reported.
 
 The control: with no allowance, the block among five is planned.
+
+`reach/`, `nbsp-separator/` and `text-wrap/` set their text in 240 px columns, or a byline as wide as its first item, to make short last lines; their pages carry `data-itten-ignore="measure"` on the body, so the measure they set on purpose is not reported.

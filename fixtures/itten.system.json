@@ -20,7 +20,7 @@
     ],
     "hangingPunctuation": true
   },
-  "grid": { "breakpoints": [{ "minWidth": 0, "columns": 1, "gutter": 16, "margin": 16, "maxWidth": 720 }] },
+  "grid": { "breakpoints": [{ "minWidth": 0, "columns": 1, "gutter": 16, "margin": 16, "maxWidth": 720 }, { "minWidth": 700, "columns": 2, "gutter": 16, "margin": 16, "maxWidth": 720 }] },
   "radius": { "scale": [4, 12], "capsule": false, "nesting": "concentric" },
   "colour": {
     "roles": {
@@ -29,7 +29,8 @@
       "muted": { "light": "#5C5C5C", "dark": "#A8A8A8" },
       "tint": { "light": "#F0F0F0", "dark": "#262626" },
       "tint-deep": { "light": "#E0E0E0", "dark": "#333333" },
-      "edge": { "light": "#8A8A8A", "dark": "#777777" }
+      "edge": { "light": "#8A8A8A", "dark": "#777777" },
+      "accent": { "light": "#2B5CB8", "dark": "#7FA6EE", "share": 0.1 }
     },
     "pairs": [
       { "fg": "text", "bg": "ground", "min": 4.5, "use": "body" },

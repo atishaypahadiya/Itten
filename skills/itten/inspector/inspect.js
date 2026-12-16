@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { platform, release, cpus, totalmem, loadavg } from 'node:os';
 import { collect } from './collect.js';
 import { typography } from './typography.js';
+import { structure } from './structure.js';
 import { motionInit, motionReport, benchmarkIndex } from './motion.js';
 import { decodePng, encodePng, upscale, outline } from './png.js';
 import { renderHtml } from './report-html.js';
@@ -64,6 +65,13 @@ export const CHECKS = {
   'line-start': { title: 'Lines that begin with a separator or closing punctuation', rule: 'CRF-31' },
   'hanging-punctuation': { title: 'Punctuation that should hang', rule: 'CRF-24' },
   'optical-margin': { title: 'Display type off its optical edge', rule: 'CRF-25 · CRF-04' },
+  'measure': { title: 'Line length of running text', rule: 'TYP-04' },
+  'typefaces': { title: 'More typefaces than the system declares', rule: 'TYP-08' },
+  'heading-order': { title: 'Headings whose size contradicts their level', rule: 'ACC-02 · TYP-06' },
+  'group-ratio': { title: 'Groups closer than the space inside them', rule: 'LAY-06 · CRF-02' },
+  'grid': { title: 'Off the declared grid', rule: 'LAY-07 · LAY-09' },
+  'undeclared-colour': { title: 'Colours that are none of the roles', rule: 'COL-06' },
+  'accent-share': { title: 'A role over its declared share', rule: 'COL-09 · COL-05' },
   'flash': { title: 'Flashing', rule: 'CRF-29 · MOT-09 · WCAG 2.3.1' },
   'reduced-motion': { title: 'Motion under Reduce Motion', rule: 'CRF-18 · MOT-08' },
   'motion-timing': { title: 'Durations and easings off the system', rule: 'CRF-26 · MOT-07' },
@@ -110,12 +118,20 @@ const TEXT200 = ['overflow', 'clipping', 'overlap'];
 // Typographic checks run in Chromium at every width of the sweep: line
 // breaking differs between engines, and these judge Chromium's lines. The
 // optical edge is measured from pixels at the key widths.
-const TYPO = ['widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'text-wrap-pretty', 'hanging-punctuation', 'line-start'];
+const TYPO = ['widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'text-wrap-pretty', 'hanging-punctuation', 'line-start', 'measure'];
+// Structure against what the page and the system file declare
+// (structure.js), in Chromium at every width of the sweep, in light mode.
+const STRUCT = ['heading-order', 'group-ratio', 'grid', 'undeclared-colour', 'accent-share'];
 const VIEW_H = 900;
 export const DEFAULT_WIDTHS = [320, 768, 1440, 1920];
+// Under this width a pass's context is a phone: the meta viewport, touch,
+// and (hover: none) and (pointer: coarse) apply as they do on one. Firefox
+// has no isMobile; there it is touch only. A resize pass starts narrow and
+// ends wide in one context, so it stays a desktop window.
+export const PHONE_WIDTH = 600;
 export const FULL_WIDTHS = Array.from({ length: 41 }, (_, i) => 320 + i * 40);
 // The fast tier, after each change: three widths, so a value's fluidity can
-// still be judged; Chromium only; layout and line checks only.
+// still be judged; Chromium only; layout, line and structure checks only.
 export const FAST_WIDTHS = [320, 768, 1440];
 // Every pass of a run, in order: the breakpoint scan; light at 100% text,
 // every layout and line check; contrast and fonts at the key widths, light
@@ -123,7 +139,7 @@ export const FAST_WIDTHS = [320, 768, 1440];
 // Firefox; motion.
 export const PASSES = ['scan', 'light', 'contrast', '200', 'resize', '2x', 'engines', 'motion'];
 export const FAST_PASSES = ['light'];
-export const FAST_CHECKS = [...new Set(['spacing-scale', 'type-scale', 'near-miss-edge', 'sibling-gaps', 'radius', 'radius-concentric', 'target-size', 'overflow', 'clipping', 'overlap', 'broken-word', 'hairline-subpixel', 'widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'text-wrap-pretty', 'hanging-punctuation', 'line-start', 'page-load'])];
+export const FAST_CHECKS = [...new Set(['spacing-scale', 'type-scale', 'near-miss-edge', 'sibling-gaps', 'radius', 'radius-concentric', 'target-size', 'overflow', 'clipping', 'overlap', 'broken-word', 'hairline-subpixel', 'widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'text-wrap-pretty', 'hanging-punctuation', 'line-start', 'measure', 'heading-order', 'group-ratio', 'grid', 'undeclared-colour', 'accent-share', 'page-load'])];
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong', '-apple-system', 'blinkmacsystemfont']);
 const PLATFORM_UI = /^(segoe ui|roboto|helvetica neue|helvetica|arial|ubuntu|oxygen|oxygen-sans|cantarell|fira sans|droid sans|noto sans|open sans|sf pro( text| display)?|san francisco|liberation sans)$/i;
 
@@ -708,7 +724,7 @@ export async function inspect(url, o = {}) {
 async function inspectRun(url, o = {}) {
   // Four widths by default, with the widths around each breakpoint between
   // them; the full sweep, 320 to 1920 px in 40 px steps, with full.
-  // The fast tier: three widths, light, Chromium, layout and line checks;
+  // The fast tier: three widths, light, Chromium, layout, line and structure checks;
   // no breakpoint scan, resize, 200% text, 2x, other engines or motion.
   const fast = !!o.fast;
   // The passes a run makes (PASSES); o.passes runs only some, as the fast
@@ -820,8 +836,10 @@ async function inspectRun(url, o = {}) {
   // response, a reset, a 5xx, or a 4xx on something the first load was
   // sent: the page's own missing file fails on every load and is the page's.
   const firstOk = new Set(), firstFailed = new Set();
-  const newContext = async (b, { dpr = 1, width, failed = null, init = [], stop = 0, health = null, okUrls = null, fixed = false } = {}) => {
-    const c = await b.newContext({ viewport: { width, height: VIEW_H }, deviceScaleFactor: dpr, colorScheme: 'light' });
+  const isPhone = (pass) => !pass.resize && pass.w < PHONE_WIDTH;
+  const newContext = async (b, { dpr = 1, width, failed = null, init = [], stop = 0, health = null, okUrls = null, fixed = false, phone = false } = {}) => {
+    const touch = phone ? { hasTouch: true, ...(b.browserType().name() === 'firefox' ? {} : { isMobile: true }) } : {};
+    const c = await b.newContext({ viewport: { width, height: VIEW_H }, deviceScaleFactor: dpr, colorScheme: 'light', ...touch });
     for (const s of init) await c.addInitScript(s);
     // A frame-clock context (fixedFramesInit) is stepped by hand and watches nothing.
     if (fixed) { await c.addInitScript(fixedFramesInit, 1); return c; }
@@ -908,7 +926,7 @@ async function inspectRun(url, o = {}) {
   // The page loaded again with a frame clock, at this pass's width, and its
   // contrast findings judged across FRAMES.count frames in each scheme.
   const acrossFrames = async (page, pass, states) => {
-    const ctx = await newContext(page.context().browser(), { dpr: pass.dpr ?? 1, width: pass.w, fixed: true });
+    const ctx = await newContext(page.context().browser(), { dpr: pass.dpr ?? 1, width: pass.w, fixed: true, phone: isPhone(pass) });
     try {
       const p2 = await ctx.newPage();
       await slow(p2);
@@ -929,7 +947,9 @@ async function inspectRun(url, o = {}) {
       await within(TO.check, 'keeping the findings', () => keep(page, r, res.issues, pass));
       const ty = await within(TO.check, 'the line checks', () => measured(page, () => page.evaluate(typography, { checks: TYPO, system, identifier: IDENTIFIER }), r));
       await within(TO.check, 'keeping the line findings', () => keep(page, r, ty.issues, pass));
-      let n = res.issues.length + ty.issues.length;
+      const st = await within(TO.check, 'the structure checks', () => measured(page, () => page.evaluate(structure, { checks: STRUCT, system }), r));
+      await within(TO.check, 'keeping the structure findings', () => keep(page, r, st.issues, pass));
+      let n = res.issues.length + ty.issues.length + st.issues.length;
       // Contrast and fonts at the key widths, light and then dark, on the
       // same load: a reader switching the scheme does not reload.
       if (passes.has('contrast') && keyWidths.includes(w)) {
@@ -1010,7 +1030,7 @@ async function inspectRun(url, o = {}) {
     const start = Date.now();
     try {
       await within(TO.width, 'the width as a whole', async () => {
-        ctx = await within(TO.close, 'opening a browser context', () => newContext(b, { dpr: pass.dpr, width: pass.resize ? pass.resize[0] : pass.w, failed, health }));
+        ctx = await within(TO.close, 'opening a browser context', () => newContext(b, { dpr: pass.dpr, width: pass.resize ? pass.resize[0] : pass.w, failed, health, phone: isPhone(pass) }));
         // A load that fails, or runs out of its limit before the server has
         // answered for the page, is the server's failure: the job is run again
         // once, then dropped (runHealthy). A load that runs out after the page
@@ -1403,7 +1423,7 @@ async function inspectRun(url, o = {}) {
       const shots = [];
       try {
         await within(TO.load + TO.check, 'loading the page to crop the findings', async () => {
-          ctx = await newContext(b, { dpr: pass.dpr ?? 1, width: pass.resize ? pass.resize[0] : pass.w, stop: o.atFrame ?? 0 });
+          ctx = await newContext(b, { dpr: pass.dpr ?? 1, width: pass.resize ? pass.resize[0] : pass.w, stop: o.atFrame ?? 0, phone: isPhone(pass) });
           const page = await openPass(ctx, pass);
           if (pass.scheme === 'dark') await page.emulateMedia({ colorScheme: 'dark' });
           if (page.viewportSize()?.width !== pass.w) await page.setViewportSize({ width: pass.w, height: VIEW_H });
@@ -1627,7 +1647,7 @@ async function inspectRun(url, o = {}) {
         ...(health.retried.length ? [`The server failed ${plural(health.retried.length, 'job')} once; each was run again, and the second run is the one reported: ${nameJobs(health.retried)}.`] : []),
         ...(fluidity === 'unknown' ? [`Fluidity: ${plural(widths.length, 'width')} measured (${rangeText(widths)} px), and a value is fluid when it takes three or more values across the sweep, so whether a spacing or type value is fixed or follows the viewport is unknown. Not reported from this run: fixed values off the spacing or type scale, and spacing in px. Measure three or more widths (quick mode, --fast or --full) to judge them.`] : []),
         ...([...issues.values()].some((i) => i.timing?.reliable === false) ? [`Timing: ${plural([...issues.values()].filter((i) => i.timing?.reliable === false).length, 'finding')} that rest on a measured time are reported as info, timing unreliable (each says why; the machine is in environment.timing). A timing finding counts only when it is over its limit in all ${RUNS} measurements, with the load average below half the CPU count and no software renderer; over it in some of them, it is info.`] : []),
-        ...(fast ? ['The fast tier, after a change: Chromium only, light, 100% text, at ' + rangeText(widths) + ' px, layout and line checks only. Not run: contrast and fonts, 200% text, device pixel ratio 2, the resize pass, WebKit and Firefox, and motion. Run quick mode for those.']
+        ...(fast ? ['The fast tier, after a change: Chromium only, light, 100% text, at ' + rangeText(widths) + ' px, layout, line and structure checks only. Not run: contrast and fonts, 200% text, device pixel ratio 2, the resize pass, WebKit and Firefox, and motion. Run quick mode for those.']
           : passes.size < PASSES.length ? [`Only some passes ran (${[...passes].join(', ')}); not run: ${PASSES.filter((p) => !passes.has(p)).join(', ')}.`] : []),
         `Insides of drawn content: svg, canvas, img, video, picture, iframe, object, embed, math, audio, and role="img" (mark a diagram drawn with HTML elements role="img"). Their outer boxes are measured. A figure's tables, text and caption are measured like the rest of the page. Skipped on this page: ${coverage.graphics} graphics.`,
         'States other than the default: hover, focus-visible, active, disabled, empty, loading and error are not measured (CRF-15). Hover, focus and clicks are used only to start motion for the motion checks.',
@@ -2096,6 +2116,9 @@ async function fontIssues(cdp, page, res, system, renderedFonts) {
   }
   const out = [];
   const push = (severity, key, message, els, count) => out.push({ check: 'font-fallback', severity, key, message, count, elements: els, marks: [], crop: 'each' });
+  // For typefaces: each face that draws the most of some group's glyphs, with
+  // those groups' glyphs and elements.
+  const drawn = new Map();
   for (const g of groups.values()) {
     const stack = families(g.rep.family);
     const named = [];
@@ -2104,6 +2127,12 @@ async function fontIssues(cdp, page, res, system, renderedFonts) {
     const total = fonts.reduce((n, f) => n + f.glyphs, 0);
     if (!total) continue;
     const main = fonts[0];
+    if (!/emoji/i.test(main.name)) {
+      const d = drawn.get(main.name) ?? { glyphs: 0, els: [] };
+      drawn.set(main.name, d);
+      d.glyphs += total;
+      d.els.push(...reps.filter((r) => r.group === g.rep.group).map((r) => r.el));
+    }
     const key = `${g.rep.family}|${g.rep.weight}|${g.rep.style}`;
     const n = g.rep.groupSize;
     renderedFonts.set(key, { requested: g.rep.family, weight: g.rep.weight, style: g.rep.style, elements: n, rendered: fonts.map((f) => `${f.name}${f.custom ? ' (web font)' : ''}: ${f.glyphs} glyphs`) });
@@ -2134,6 +2163,16 @@ async function fontIssues(cdp, page, res, system, renderedFonts) {
         push('error', 'local|' + key, `"${requested}" is neither loaded as a web font nor installed here; ${where} ${verb} in ${main.name}${hit ? `, the stack's later choice "${hit}"` : ', which the stack does not name'}.`, groupEls, n);
       }
     }
+  }
+  // TYP-08: two typefaces, or as many as the system's families when it
+  // declares more. A warning against the system; info without one. The
+  // elements named are those of the faces past the limit, by glyphs drawn.
+  const limit = Math.max(2, system?.type?.families?.length ?? 0);
+  if (drawn.size > limit) {
+    const faces = [...drawn].sort((a, b) => b[1].glyphs - a[1].glyphs);
+    const names = faces.map(([n]) => n);
+    out.push({ check: 'typefaces', severity: system ? 'warning' : 'info', key: 'faces', count: names.length, marks: [], crop: 'each', elements: faces.slice(limit).flatMap(([, d]) => d.els).slice(0, 8),
+      message: `${names.length} typefaces draw the page's text: ${names.join(', ')}. ${system ? `The system declares ${system.type.families.length} famil${system.type.families.length === 1 ? 'y' : 'ies'}` : 'TYP-08 allows two'}; get further variety from weights and sizes within them.` });
   }
   return out;
 }

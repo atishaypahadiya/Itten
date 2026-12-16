@@ -7,10 +7,10 @@ This tutorial takes a built site in a folder of your project to a list of findin
 <!-- blocks: network -->
 ```bash
 git submodule add https://github.com/atishaypahadiya/Itten itten
-git -C itten checkout v0.5.4
+git -C itten checkout v0.6.0
 ```
 
-If the project is not a git repository, `git clone --branch v0.5.4 https://github.com/atishaypahadiya/Itten itten` does the same.
+If the project is not a git repository, `git clone --branch v0.6.0 https://github.com/atishaypahadiya/Itten itten` does the same.
 
 **2. Install Playwright and Chromium** into `itten/`. Nothing is installed globally:
 
@@ -27,7 +27,7 @@ SERVER=$!
 sleep 1
 ```
 
-**4. Inspect the page** with the fast tier: three widths in Chromium, layout and line checks only.
+**4. Inspect the page** with the fast tier: three widths in Chromium, layout, line and structure checks only.
 
 ```bash
 node itten/inspector/inspect.js http://127.0.0.1:4173/ --fast --fail-on never --out itten-report

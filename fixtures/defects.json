@@ -27,7 +27,7 @@
       "check": "near-miss-edge",
       "title": "Near-miss edge",
       "planted": "the next line starts 2 px to the right of the text above it.",
-      "css": ".d03 { position: relative; left: 2px; }",
+      "css": ".d03 { text-indent: 2px; }",
       "fixedInTwin": "The next line shares the left edge of the text above it."
     },
     {

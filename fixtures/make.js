@@ -24,11 +24,15 @@ readArgs(process.argv.slice(2), { name: 'make.js', usage: 'node fixtures/make.js
 // not report.
 const tie = (html) => html.replace(/ ([^\s<>]+)(?=<\/(?:p|figcaption|td)>|$)/g, '&nbsp;$1');
 const TIE = new Set(['d16', 'd22', 'd25', 'd27', 'd29', 'd30', 'd46']);
+// Specimens whose narrow measure is what they test (a widow at 220 px,
+// orphans in two columns, a hole in a 240 px rag, a byline as wide as its
+// first item): measure would report the measure each sets on purpose.
+const OWN_MEASURE = new Set(['d23', 'd24', 'd25', 'd27', 'd28', 'd49']);
 const specimen = (s, clean) => { const m = typeof s[5] === 'function' ? s[5](clean) : s[5]; return clean && TIE.has(s[0]) ? tie(m) : m; };
 const S = [
   ['d01', 'spacing-scale', 'Spacing off the scale', 'Planted: 13 px padding above and below the text. The scale has 12 and 16.', 'The padding is 12 px above and below, from the scale.', `<div class="tint d01">A padded box</div>`, `.d01 { padding: 0.8125rem 1rem; }`],
   ['d02', 'type-scale', 'Compounded type size', 'Planted: 0.875em inside a 0.875rem parent, which renders at 12.25 px.', 'The note is set in rem, so it renders at 14 px, a step of the scale.', `<div class="d02"><p class="note">Small print in a smaller box.</p></div>`, `.d02 .note { font-size: 0.875em; line-height: 20px; }`],
-  ['d03', 'near-miss-edge', 'Near-miss edge', 'Planted: the next line starts 2 px to the right of the text above it.', 'The next line shares the left edge of the text above it.', `<p class="d03">This line should share the left edge.</p>`, `.d03 { position: relative; left: 2px; }`],
+  ['d03', 'near-miss-edge', 'Near-miss edge', 'Planted: the next line starts 2 px to the right of the text above it.', 'The next line shares the left edge of the text above it.', `<p class="d03">This line should share the left edge.</p>`, `.d03 { text-indent: 2px; }`],
   ['d04', 'sibling-gaps', 'Unequal sibling gaps', 'Planted: the third item has an extra 8 px top margin, so the gaps run 8, 16, 8.', 'All four items are 8 px apart.', `<ul class="list"><li>First item</li><li>Second item</li><li>Third item</li><li>Fourth item</li></ul>`, `.list li:nth-child(3) { margin-top: 0.5rem; }`],
   ['d05', 'radius', 'Radius off the set', 'Planted: a 6 px radius. The set is 4 and 12.', 'A 4 px radius, from the set.', `<div class="tint d05">A rounded box</div>`, `.d05 { border-radius: 6px; }`],
   ['d06', 'radius-concentric', 'Non-concentric corners', 'Planted: the inner box keeps the outer 12 px radius inside a 4 px inset; concentric is 8 px.', 'The inner radius is 12 minus 4, so 8 px.', `<div class="outer"><div class="inner">A nested box</div></div>`, `.inner { border-radius: 12px; }`],
@@ -204,7 +208,7 @@ ${S.filter((s) => s[6]).map((s) => `/* ${s[0]} ${s[1]} */\n${s[6]}`).join('\n')}
       <figcaption class="small">${(clean ? tie : String)('A figure. Its svg uses a 13.7 px text size and odd radii, and its div diagram uses fractional padding. The inspector measures the outer boxes and skips what is inside.')}</figcaption>
     </figure>
   </header>
-${S.map((s) => `  <section id="${s[0]}">
+${S.map((s) => `  <section id="${s[0]}"${OWN_MEASURE.has(s[0]) ? ' data-itten-ignore="measure" data-itten-ignore-subtree' : ''}>
     <h2>${s[2]}</h2>
     <p class="small">${clean ? tie(s[4]) : s[3]}</p>
     ${specimen(s, clean)}

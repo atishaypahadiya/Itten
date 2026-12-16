@@ -70,6 +70,9 @@
 // - the mutation sample's clean page reports something, a mutant that changes
 //   nothing counts as caught, a finding falls outside every mutated slot, or
 //   one of the sample's mutants is missed (scripts/mutation-test.js);
+// - a check against what the project declared misses its planted defect,
+//   reports on the clean twin, a phone width is not a phone context, or the
+//   rules brief leaves out a declared value (scripts/structure-test.js);
 // - skills/itten does not match the repository's protocol, inspector,
 //   schemas and lockfile, its SKILL.md breaks the Agent Skills
 //   specification, or a copy of it does not run on its own
@@ -469,6 +472,16 @@ try {
   for (const f of await cropTest()) fail('Crops', f);
 } catch (e) {
   fail('Crops', `the crop test could not run: ${e.message.split('\n')[0]}`);
+}
+
+// ------------------------------------------------------------- Structure
+// The checks against what the project declared, the phone context, and the
+// rules brief (fixtures/structure.html and its twin, scripts/structure-test.js).
+try {
+  const { run: structureTest } = await import('./structure-test.js');
+  for (const f of await structureTest()) fail('Structure', f);
+} catch (e) {
+  fail('Structure', `the structure test could not run: ${e.message.split('\n')[0]}`);
 }
 
 // -------------------------------------------------------- Moving background

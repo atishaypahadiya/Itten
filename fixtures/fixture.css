@@ -93,6 +93,8 @@ figure { display: flex; flex-direction: column; gap: 0.5rem; }
 /* d23 to d28: a narrow measure, the same at every width */
 .measure { max-width: 240px; }
 .note { max-width: 288px; }
+/* Each section's note under its heading: about 80 characters a line (TYP-04). */
+section > h2 + p.small { max-width: 30rem; }
 /* d23, both pages: a column too narrow for widows to be judged */
 .narrow { max-width: 104px; hyphens: manual; }
 .ref { overflow-wrap: anywhere; }

@@ -40,7 +40,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Every command: the scripts, the action's two, the inspector and the fixer.
 export function commands() {
   const scripts = readdirSync(join(ROOT, 'scripts')).filter((f) => f.endsWith('.js')).map((f) => `scripts/${f}`);
-  return ['inspector/inspect.js', 'inspector/fix.js', 'inspector/packets.js', 'scripts/action/run.js', 'scripts/action/report.js', 'fixtures/make.js', ...scripts];
+  return ['inspector/inspect.js', 'inspector/fix.js', 'inspector/packets.js', 'inspector/brief.js', 'scripts/action/run.js', 'scripts/action/report.js', 'fixtures/make.js', ...scripts];
 }
 
 export function unitTests() {
@@ -106,7 +106,7 @@ export async function run() {
     const project = join(tmp, 'linked');
     mkdirSync(project);
     symlinkSync(ROOT, join(project, 'itten'));
-    for (const c of ['inspector/inspect.js', 'inspector/fix.js', 'inspector/packets.js', 'scripts/serve.js', 'scripts/overrides.js', 'scripts/telemetry.js', 'scripts/compare-versions.mjs']) {
+    for (const c of ['inspector/inspect.js', 'inspector/fix.js', 'inspector/packets.js', 'inspector/brief.js', 'scripts/serve.js', 'scripts/overrides.js', 'scripts/telemetry.js', 'scripts/compare-versions.mjs']) {
       const r = spawnSync(process.execPath, [join('itten', c), '--help'], { cwd: project, encoding: 'utf8', timeout: 20000 });
       if (r.status !== 0 || !/^Usage: /.test(r.stdout)) fails.push(`itten/${c} through a linked folder: exits ${r.status ?? r.signal} and prints ${JSON.stringify(r.stdout.slice(0, 60))}, not its usage`);
     }

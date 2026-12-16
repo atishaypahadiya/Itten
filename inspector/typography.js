@@ -169,6 +169,8 @@ export function typography(opts) {
   const hang = system?.type?.hangingPunctuation;
 
   let tested = 0;
+  // Running text by parent and font size, and the characters set at each size.
+  const measures = new Map(), charsAt = new Map();
   for (const { el, s } of blocks) {
     const fs = parseFloat(s.fontSize);
     const L = lines(el, fs);
@@ -222,6 +224,22 @@ export function typography(opts) {
       }
     };
     // The other line checks need a measure: under 4 em every line is a fragment.
+    // The measure of running text: the characters of each full line (not
+    // the last, and not one ended by a <br>) in a block of three lines or
+    // more, gathered per parent so a column of paragraphs is one finding.
+    if (want.has('measure') && !head && L.length >= 3 && !/center/.test(s.textAlign) && !el.closest('nav, button, label, figcaption, th, td') && live(el, 'measure')) {
+      const full = L.slice(0, -1).filter((ln) => !ln.forced);
+      if (full.length >= 2) {
+        const p = el.parentElement ?? el;
+        const bySize = measures.get(p) ?? new Map();
+        measures.set(p, bySize);
+        const m = bySize.get(fs) ?? { p, fs, els: [], lines: 0, chars: 0, width: 0 };
+        bySize.set(fs, m);
+        m.els.push(el);
+        for (const ln of full) { const c = ln.words.reduce((n, w) => n + w.text.length, 0) + ln.words.length - 1; m.lines++; m.chars += c; charsAt.set(fs, (charsAt.get(fs) ?? 0) + c); }
+        m.width = Math.max(m.width, box.width);
+      }
+    }
     if (box.width < fs * 4) { lineStart(); continue; }
 
     // Widows and short last lines. Where a paragraph wraps plainly, set
@@ -361,6 +379,32 @@ export function typography(opts) {
           });
         }
       }
+    }
+  }
+  // Against type.measure when the system declares it (a warning), and
+  // against TYP-04's 45 to 90 otherwise (info). TYP-04 is about body text:
+  // only text at the page's body size, the size most running text is set
+  // in, is judged, so notes and captions are not. A short measure is not
+  // judged where the column is 80% of the screen or more: there the screen
+  // sets it, not the layout.
+  if (want.has('measure')) {
+    const body = [...charsAt].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const declared = system?.type?.measure;
+    const lo = declared?.min ?? (declared ? null : 45), hi = declared?.max ?? (declared ? null : 90);
+    const vw = document.documentElement.clientWidth;
+    for (const m of [...measures.values()].flatMap((bySize) => [...bySize.values()])) {
+      if (Math.abs(m.fs - body) > 0.5) continue;
+      const p = m.p;
+      const avg = m.chars / m.lines;
+      const short = lo != null && avg < lo && m.width < vw * 0.8, long = hi != null && avg > hi;
+      if (!short && !long) continue;
+      const where = declared ? `the system's ${lo ?? 0}${hi != null ? ` to ${hi}` : ' or more'} (type.measure)` : 'the 45 to 90 of TYP-04';
+      const n = m.els.length;
+      issues.push({
+        check: 'measure', severity: declared ? 'warning' : 'info', key: sel(p), count: n,
+        message: `Full lines of ${n === 1 ? 'this text' : `these ${n} blocks of text`} average ${Math.round(avg)} characters, ${short ? 'under' : 'over'} ${where}. ${short ? 'Widen the column or set the text smaller.' : 'Narrow the column (a max-width in ch) or set the text larger.'}`,
+        elements: m.els.slice(0, 8).map((e) => El(e, P(e.getBoundingClientRect()))), marks: [], crop: 'union',
+      });
     }
   }
   return { issues, optical };

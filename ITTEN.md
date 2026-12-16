@@ -8,7 +8,7 @@ Itten is a detail discipline and an inspector. It has no palette, no typeface an
 |---|---|---|---|
 | 1. Teardown | Read each inspiration image or site as measurements: type ratios, spacing rhythm, edges, grid, density, corners, colour roles, texture, what is broken on purpose. | `protocol/01-teardown.md` | `docs/teardown.md` |
 | 2. System | Turn the teardown into the project's own closed system: one spacing scale, one type scale, a grid, a radius rule, colour roles, motion. | `protocol/02-system.md`, `schema/system.schema.json` | `itten.system.json` |
-| 3. Build | Build with values from the system only. Follow the up-close rules. | `protocol/03-craft.md` | The work |
+| 3. Build | Print the rules brief (`node itten/inspector/brief.js --system itten.system.json`) and build with values from it only. Follow the up-close rules. | `protocol/03-craft.md`, `docs/reference/brief.md` | The work |
 | 4. Inspect | Run the inspector on the rendered page across widths, text sizes and colour schemes. | `protocol/04-inspect.md` | `itten-report/report.html` |
 | 5. Fix | Fix errors first, then warnings. Re-run until the report is clean, or log what stays. | `protocol/04-inspect.md` | `itten.overrides.json`, `docs/itten-overrides.md` |
 
@@ -82,7 +82,7 @@ node itten/inspector/inspect.js http://localhost:5173/ --system itten.system.jso
 - `--system`: the project's system file. Without it, the inspector reports how many distinct font sizes, spacing values and radii the page uses, instead of checking them against a scale.
 - `--out`: where to write `report.json`, `report.html` and the crops. Add it to `.gitignore`.
 
-By default the inspector measures the page at 320, 768, 1440 and 1920 px wide and at the width on each side of every breakpoint between them, each a fresh load, at 200% text, in light and dark, and in WebKit and Firefox as well as Chromium; then it resizes the window across each breakpoint and measures again, since some pages break only after a resize. Add `--full` to sweep every 40 px from 320 to 1920 px, in every engine, before a release or when a finding depends on the width. After each change, `--fast` is the quick look: 320, 768 and 1440 px in Chromium, layout and line checks only, in seconds. The widths and passes run as separate jobs, several at once (`--workers`, by default the CPU cores less two); the findings are the same as on one worker. Before the jobs start it prints its plan and how long it expects to take. The report lists each issue by severity with a zoomed crop. `protocol/04-inspect.md` explains every check, what it does not judge, and the order to fix things in.
+By default the inspector measures the page at 320, 768, 1440 and 1920 px wide and at the width on each side of every breakpoint between them, each a fresh load, at 200% text, in light and dark, and in WebKit and Firefox as well as Chromium; then it resizes the window across each breakpoint and measures again, since some pages break only after a resize. Add `--full` to sweep every 40 px from 320 to 1920 px, in every engine, before a release or when a finding depends on the width. After each change, `--fast` is the quick look: 320, 768 and 1440 px in Chromium, layout, line and structure checks only, in seconds. The widths and passes run as separate jobs, several at once (`--workers`, by default the CPU cores less two); the findings are the same as on one worker. Before the jobs start it prints its plan and how long it expects to take. The report lists each issue by severity with a zoomed crop. `protocol/04-inspect.md` explains every check, what it does not judge, and the order to fix things in.
 
 ## On every pull request
 
@@ -118,7 +118,7 @@ jobs:
           persist-credentials: false
       # Build the site here if it needs building, for example:
       # - run: npm ci && npm run build
-      - uses: atishaypahadiya/itten@v0.5.4  # or pin the release's commit SHA
+      - uses: atishaypahadiya/itten@v0.6.0  # or pin the release's commit SHA
         with:
           static-dir: dist
           pages: |
@@ -170,7 +170,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: atishaypahadiya/itten@v0.5.4
+      - uses: atishaypahadiya/itten@v0.6.0
         with:
           static-dir: dist
           mode: full
@@ -191,7 +191,7 @@ jobs:
         with:
           pattern: itten-shard-*
           path: itten-shards
-      - uses: atishaypahadiya/itten@v0.5.4
+      - uses: atishaypahadiya/itten@v0.6.0
         with:
           static-dir: dist
           mode: full

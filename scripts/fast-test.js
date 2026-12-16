@@ -1,5 +1,5 @@
 // The fast tier (--fast), the run after each change: the test print and its
-// clean twin at 320, 768 and 1440 px, in Chromium, layout and line checks
+// clean twin at 320, 768 and 1440 px, in Chromium, layout, line and structure checks
 // only. Passes when:
 // - every planted defect of a fast check is caught, except one that needs a
 //   pass the fast tier does not run (defects.json, "needs");

@@ -2,6 +2,31 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
+## 0.6.0 · 15 December 2026
+
+Itten now checks what the project's system file already declares and was never read: the measure, the ratio between groups, the grid, the colour roles and their shares, and how many typefaces draw the text. It adds a heading check, loads phone widths as a phone, and prints a rules brief for an agent to read before it writes UI. Every new check without its declaration in the system file reports nothing, or info against a cited rule; none brings a value of Itten's own.
+
+Added:
+
+- `measure` (TYP-04): the characters per full line of running text at the page's body size, against `type.measure` (warning), or against TYP-04's 45 to 90 without it (info). Notes and captions in a smaller size are not judged, and a short measure is not judged where the column is 80% of the screen or more.
+- `typefaces` (TYP-08): the faces that draw the text, from the rendering engine, against two or the system's families where it declares more.
+- `heading-order` (ACC-02, TYP-06): a heading set larger than a heading of a higher level before it, or as large and heavier.
+- `group-ratio` (LAY-06, CRF-02): stacked groups closer than `spacing.groupRatioMin` times the largest gap inside them. CRF-02 was checked by hand until now.
+- `grid` (LAY-07, LAY-09): text boxes and controls inside the declared `margin` (the box, so hanging punctuation and an optical margin are not counted), lines wider than `maxWidth`, more columns side by side than `columns`, and gutters other than `gutter`, at the breakpoint that holds.
+- `undeclared-colour` (COL-06): each colour painted in light mode that is none of `colour.roles`. A colour that changes between two frames is left out, so no fingerprint holds a moment's value.
+- `accent-share` (COL-09, COL-05): a role painting more of the page than its declared `share`, plus 5 points.
+- Under 600 px a load is a phone's: touch, and `isMobile` in Chromium and WebKit, so the meta viewport, `(hover: none)` and `(pointer: coarse)` apply. Firefox has touch only. Resize passes stay desktop windows.
+- `inspector/brief.js`: the rules brief, from the system file, the overrides and the MUST rules of `protocol/03-craft.md`. The skill reads it before writing UI.
+- `fixtures/structure.html` and its twin, `scripts/structure-test.js`, and a mutation operator for each new check. The fixtures' system file gains an `accent` role with a 10% share. Its grid gains a two-column breakpoint at 700 px (the breakpoint fixtures' layout). Six test print specimens, and the fix fixtures' narrow pages, whose measure is what they test carry `data-itten-ignore="measure"`; the test print's section notes get a measure of 30rem; d03 is planted with `text-indent: 2px`, which moves its line and not its box. The timing, fluid and breakpoint pairs set their text in the text role (`#1A1A1A`, not `#111`).
+
+The fast tier runs the new checks except `typefaces`, which needs the fonts pass.
+
+Baselines: a baseline written by 0.5 sees the new checks' findings as new; no fingerprint it holds changes. Under 600 px a page now loads as a phone, so a page that lays out differently with touch, or with its meta viewport applied, can gain or lose findings at those widths. On the fixtures, the 0.3.3 baseline still matches the test print with nothing new and nothing fixed.
+
+Exit codes: nothing moves. `brief.js` exits 0 or 64.
+
+Contract: `finding/1` and `report/1` are byte for byte as in 0.5.4, and as released in 0.3.5, where Kerckhoffs and Erlang pin them. The overrides schema's `check` accepts the seven new checks.
+
 ## 0.5.4 · 15 December 2026
 
 The five defects found in 0.5.0 while the README was rewritten. Nothing Itten measures or fingerprints changes; `--help` now exits 0.

@@ -95,7 +95,7 @@ const anchored = (file, re, what) => {
 const T = (file, re, ...what) => anchored(file, re, what);
 const SETTLE_AT = (/const scale = Math\.min\((\d+), Math\.max\(1, (\d+) \/ index\)\);/.exec(INSPECT) ?? [])[2] ?? (fail('inspect.js: the settle scale was not found'), '');
 const SETTLE_MAX = (/const scale = Math\.min\((\d+), Math\.max\(1, (\d+) \/ index\)\);/.exec(INSPECT) ?? [])[1];
-const C = 'inspector/collect.js', Y = 'inspector/typography.js', I = 'inspector/inspect.js', M = 'inspector/motion.js';
+const C = 'inspector/collect.js', Y = 'inspector/typography.js', I = 'inspector/inspect.js', M = 'inspector/motion.js', S = 'inspector/structure.js';
 const THRESHOLDS = {
   'page-load': [
     ...T(I, /waitForLoadState\('networkidle', \{ timeout: (\d+) \}\)/, 'ms for the network to go quiet after the load event; longer is a warning'),
@@ -151,6 +151,21 @@ const THRESHOLDS = {
     ...T(Y, /want\.has\('optical-margin'\) && fs >= (\d+)/, 'px, the smallest display type judged'),
     ...T(I, /severity: d >= (\d+) \? 'warning' : 'info'/, 'px of offset and up is a warning; 1 px is info'),
   ],
+  measure: [
+    ...T(Y, /L\.length >= (\d+) && !\/center\//, 'lines, the fewest in a block judged'),
+    ...T(Y, /declared\?\.min \?\? \(declared \? null : (\d+)\), hi = declared\?\.max \?\? \(declared \? null : (\d+)\)/, 'characters per line, the least without type.measure (TYP-04)', 'characters per line, the most without type.measure (TYP-04)'),
+    ...T(Y, /m\.width < vw \* ([\d.]+)/, 'of the screen\'s width, the widest column whose short measure is judged'),
+  ],
+  typefaces: T(I, /const limit = Math\.max\((\d+), system/, 'typefaces, the most without a system that declares more (TYP-08)'),
+  'heading-order': T(S, /h\.size > above\.size \+ ([\d.]+)/, 'px, how much larger a heading must be than the one above it'),
+  'group-ratio': T(S, /if \(within < (\d+)\) continue;/, 'px, the smallest gap inside a group that is compared'),
+  grid: T(S, /q\.width >= Math\.max\((\d+), bw \* ([\d.]+)\)/, 'px, the narrowest block counted as a column', 'of its row, the narrowest block counted as a column'),
+  'undeclared-colour': T(S, /Math\.abs\(x - v\[i\]\) <= (\d+)/, 'in each channel, how far a colour may be from a role\'s and match it'),
+  'accent-share': [
+    ...T(S, /share <= r\.share \+ ([\d.]+)/, 'of the screen over the declared share before it is reported'),
+    ...T(S, /Math\.max\(16, Math\.round\(vw \/ (\d+)\)\)/, 'points across the screen, about, read for the share'),
+    ...T(S, /top < vh \* (\d+); top \+= vh/, 'screens, the most read'),
+  ],
   flash: [
     ...T(I, /const FLASH_AREA = (\d+);/, 'px², the smallest area counted'),
     ...T(I, /if \(Math\.abs\(x - y\) >= ([\d.]+) && Math\.min\(x, y\) < ([\d.]+)\) n\+\+;/, 'the least change in relative luminance that counts', 'the relative luminance the darker state must be under'),
@@ -170,7 +185,7 @@ const THRESHOLDS = {
 // ------------------------------------------------------- private tables
 const listConst = (name) => { const m = INSPECT.match(new RegExp(`^const ${name} = \\[([^\\]]*)\\];`, 'm')); if (!m) { fail(`inspect.js: no ${name} table`); return []; } return m[1].split(',').map((s) => s.trim().replace(/^'|'$/g, '')).filter(Boolean); };
 const setConst = (name) => { const m = INSPECT.match(new RegExp(`^const ${name} = new Set\\(\\[([^\\]]*)\\]\\);`, 'm')); if (!m) { fail(`inspect.js: no ${name} set`); return []; } return m[1].split(',').map((s) => s.trim().replace(/^'|'$/g, '')).filter(Boolean); };
-const LAYOUT = listConst('LAYOUT'), ENGINE_CHECKS = listConst('ENGINE_CHECKS'), TEXT200 = listConst('TEXT200'), TYPO = listConst('TYPO');
+const LAYOUT = listConst('LAYOUT'), ENGINE_CHECKS = listConst('ENGINE_CHECKS'), TEXT200 = listConst('TEXT200'), TYPO = listConst('TYPO'), STRUCT = listConst('STRUCT');
 const MOTION = setConst('MOTION_CHECKS');
 const VIEW_H = Number((/^const VIEW_H = (\d+);/m.exec(INSPECT) ?? [])[1]);
 const MAX_CROPS = [...new Set([...INSPECT.matchAll(/maxCrops \?\? (\d+)/g)].map((m) => m[1]))];
@@ -184,7 +199,8 @@ const passesOf = (id) => {
   if (id === 'timed-out') p.push('any pass');
   if (LAYOUT.includes(id)) p.push('layout sweep');
   if (TYPO.includes(id)) p.push('layout sweep (line checks)');
-  if (id === 'contrast' || id === 'font-fallback') p.push('contrast and fonts (light and dark)');
+  if (STRUCT.includes(id)) p.push('layout sweep (structure checks)');
+  if (id === 'contrast' || id === 'font-fallback' || id === 'typefaces') p.push('contrast and fonts (light and dark)');
   if (id === 'optical-margin') p.push('contrast and fonts (light)');
   if (TEXT200.includes(id) || id === 'text-resize' || id === 'spacing-unit') p.push('text doubled');
   if (LAYOUT.includes(id)) p.push('resize');
@@ -390,13 +406,22 @@ files['serve.md'] = [
   ]),
 ].join('\n');
 
+const { SPEC: BRIEF } = await import('../inspector/brief.js');
+files['brief.md'] = [
+  HEAD('The rules brief', '`inspector/brief.js`'),
+  '```text', BRIEF.usage, '```', '',
+  'It prints, or writes to `--out`, one Markdown page for an agent to read before it writes UI: every value of the system file, the overrides with their reasons, and the MUST rules of `protocol/03-craft.md` with the checks that verify them. Without `--overrides` it reads `itten.overrides.json` in the working directory when there is one. Every value in it is the project\'s or a rule\'s.', '',
+  table(['Flag', 'Kind'], Object.entries(BRIEF.flags).map(([f, k]) => [code(`--${f}`), KIND[k]])),
+].join('\n');
+
 files['README.md'] = [
   `# Reference\n\nGenerated by \`scripts/reference.js\` from the code of Itten ${pkg.version}. CI fails when these files differ from what the code gives. The pages follow the code's order.\n`,
   table(['Page', 'From'], [
     ['[The inspector](inspect.md)', '`inspector/inspect.js`'],
-    ['[Checks](checks.md)', '`inspector/inspect.js`, `collect.js`, `typography.js`, `motion.js`'],
+    ['[Checks](checks.md)', '`inspector/inspect.js`, `collect.js`, `typography.js`, `structure.js`, `motion.js`'],
     ['[itten fix](fix.md)', '`inspector/fix.js`'],
     ['[Work packets](packets.md)', '`inspector/packets.js`'],
+    ['[The rules brief](brief.md)', '`inspector/brief.js`'],
     ['[The timing lock](lock.md)', '`inspector/lock.js`'],
     ['[Exit codes](exit-codes.md)', '`inspector/usage.js`'],
     ['[Output format](output.md)', '`schema/report.schema.json`, `finding.schema.json`, `finding-itten.schema.json`'],

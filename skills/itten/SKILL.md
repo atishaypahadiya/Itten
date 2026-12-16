@@ -4,7 +4,7 @@ description: Inspects a rendered web page up close for design detail, against th
 license: MIT
 compatibility: Node 20 or later and npm. Setup downloads Playwright and its Chromium and WebKit builds (about 600 MB), once, with the user's agreement.
 metadata:
-  version: "0.5.4"
+  version: "0.6.0"
 ---
 
 # Itten
@@ -43,11 +43,23 @@ node <this folder>/inspector/inspect.js http://127.0.0.1:<port>/<page> --system 
 Without a system file the inspector judges values against each other (distinct-value mode). To write the system
 file, follow `protocol/01-teardown.md` and `protocol/02-system.md`.
 
+## Before writing UI
+
+Print the rules brief and read it before writing or changing any UI:
+
+```sh
+node <this folder>/inspector/brief.js --system itten.system.json
+```
+
+It lists every value of the system file, the overrides the project has decided, and the craft rules that must hold,
+with the check that verifies each. Build only from those values; a value that is not there is an override to log,
+with its reason, or a question for the user.
+
 ## Three tiers
 
-- **After each change**: the fast tier, `--fast`, on the changed page: 320, 768 and 1440 px in Chromium, layout
-  and line checks only, in seconds. It does not check contrast, fonts, 200% text, other engines or motion, and
-  says so in the report; quick mode does.
+- **After each change**: the fast tier, `--fast`, on the changed page: 320, 768 and 1440 px in Chromium, layout,
+  line and structure checks only, in seconds. It does not check contrast, fonts, 200% text, other engines or motion,
+  and says so in the report; quick mode does.
 
   ```sh
   node <this folder>/inspector/inspect.js http://127.0.0.1:<port>/<page> --fast --system itten.system.json --out itten-report
