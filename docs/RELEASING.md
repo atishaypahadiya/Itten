@@ -12,4 +12,4 @@ GitHub's runners draw in software, so there the timing test and the frozen captu
 4. Tag the commit with `git tag -a vX.Y.Z -m "Itten X.Y.Z"` and push only that tag.
 5. Wait for every workflow on the tag to pass: Self-test, and the three jobs of Full check, which run `npm run check -- --part fixtures`, `parity` and `rest` side by side.
 6. Publish the release "Itten X.Y.Z", marked Latest, with the `CHANGELOG.md` section (without its heading) as the notes.
-7. From a new directory, install the tag as the README says, then run `--version` and one inspection.
+7. Run `bash scripts/install-check.sh vX.Y.Z <new directory>`. It installs the tag as the README says, then checks `--version`, the brief, bad `--baseline` files and one inspection of the fixtures' clean twin, which must report nothing. Any finding fails it. `--break-font` shows it failing.
