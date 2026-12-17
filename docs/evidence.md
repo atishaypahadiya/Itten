@@ -55,7 +55,7 @@ The three reports hold the same <!--n:results.testPrint.sameFindings-->55<!--/n-
 
 ## Mutation testing
 
-`scripts/mutation-test.js` plants seeded defects in a clean page, with <!--n:mutation-operators-->19<!--/n--> operators, one per check under test.
+`scripts/mutation-test.js` plants seeded defects in a clean page, with <!--n:mutation-operators-->27<!--/n--> operators, one per check under test.
 
 | Measure | Result | Source | When and where | Does CI check it? |
 |---|---|---|---|---|

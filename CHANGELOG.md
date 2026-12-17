@@ -17,7 +17,7 @@ Added:
 - `image-aspect` (SHP-11): an image with `object-fit: fill` drawn more than 2% out of its proportions.
 - `focus-visible` (INT-10, WCAG 2.4.7, WCAG 2.4.13): up to 40 Tab stops at the key widths, each screenshotted focused and blurred. A pixel counts as changed at a 3:1 change of contrast, as SC 2.4.13 measures it. Changed pixels covering less than a 1 CSS px perimeter of the control are an error ("focus not visible"); 2.4.7 sets no size, so this is half of 2.4.13's. Under 2.4.13's 2 px perimeter is info. The browser's own ring is not judged against 2.4.13, its second exception.
 - Rules WRT-12, WRT-13, WRT-14 and SHP-12, and sources S26 to S48 in `reference/SOURCES.md`, each read in full on 17 December 2026.
-- `fixtures/content.html` and its twin, `scripts/content-test.js`, and a mutation operator for each new check. The mutation page marks every slot but the repeated-copy ones as exempt from that check, since a slot's markup repeats on every page by design. The fixtures' system file gains `density` and a `voice` list of one word.
+- `fixtures/content.html` and its twin, `scripts/content-test.js`, and a mutation operator for each new check. Their floors are 1.00, from the Mutation workflow's run on 17 December 2026 (seed 100, 200 mutants per check): 5,400 of 5,400 mutants caught across all 27 checks, none on the clean page. A mutant may now name the severity it must be caught at: the 1 px focus ring is info, never the error. The mutation page marks every slot but the repeated-copy ones as exempt from that check, since a slot's markup repeats on every page by design. The fixtures' system file gains `density` and a `voice` list of one word.
 
 Changed:
 
