@@ -55,11 +55,11 @@ Apple's examples use durations of about 0.4–0.6 s for full transitions. Prefer
 *Why:* Apple switched its frameworks to this two-parameter spring model, and its own default animation is a spring. Bounce around 0.15 barely reads as bouncy, while around 0.3 it clearly does [S11]. Tokens: `motion.spring.*`.
 
 ### MOT-07 · Distance and size set duration
-Strength: SHOULD · Evidence: craft
+Strength: SHOULD · Evidence: platform
 
-Small elements moving short distances get shorter durations. Full-screen transitions get longer ones. Never apply one duration to everything.
+Transitions that cover small areas, such as icons and selection controls, get short durations. Transitions that cross a large part of the screen get the longest.
 
-*Why:* constant duration makes small moves feel sluggish and large moves feel abrupt.
+*Why:* scaling duration with the area a transition covers gives a consistent sense of speed [S39].
 
 ## Comfort and accessibility
 

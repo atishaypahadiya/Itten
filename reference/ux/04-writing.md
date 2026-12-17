@@ -78,3 +78,25 @@ Strength: SHOULD · Evidence: platform
 Feature and label names must belong in the app, set the right expectation, and work everywhere the name appears, from menus and settings to voice and search.
 
 *Why:* these are the three criteria from Apple's WWDC26 naming session [S24].
+
+### WRT-12 · No placeholder text reaches people
+Strength: MUST · Evidence: standard
+
+Replace every placeholder before a page ships: lorem ipsum, template blanks such as "[Your name]", and labels that only name their element ("Button", "Link", "Heading").
+
+*Why:* a label or heading has to describe its topic or purpose [S31]; one that names its element describes neither. Placeholder text is never the page's own words [S30], and blanks left unfilled are a known sign of text no one finished [S26].
+
+### WRT-13 · Capitals for short labels only
+Strength: SHOULD · Evidence: research
+
+Set text in capitals only where it is shorter than a line: a short heading, a label, a caption. Never a paragraph.
+
+*Why:* text in capitals is harder to read than lowercase, and fine for less than one line [S29]; GOV.UK calls block capitals "quite hard to read" [S27].
+
+### WRT-14 · No text meant for someone else
+Strength: MUST · Evidence: research
+
+Remove words a writing tool addressed to its user ("I hope this helps", "As an AI language model") and markup shown as text (`**bold**`, a leading `##`, code fences).
+
+*Why:* such text was written as correspondence or as source, not for the reader [S26].
+

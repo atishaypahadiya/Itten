@@ -70,14 +70,13 @@ Each screen should have a small, deliberate set of alignment edges: typically th
 *Why:* every distinct edge is a line the eye must resolve. Fewer edges read as order [S12].
 
 ### LAY-10 · Align optically, not only geometrically
-Strength: SHOULD · Evidence: craft
+Strength: SHOULD · Evidence: platform
 
 Adjust by eye where geometric alignment looks wrong:
-- round and pointed shapes (O, A, play triangles) extend slightly past the line to look aligned;
-- icons in circles centre on their visual mass, not their bounding box;
-- large type is nudged so its letters, not its sidebearings, touch the margin.
+- asymmetric icons centre on their visual mass, not their bounding box;
+- round and pointed letters are drawn with a slight overshoot past the line, so they look the same size as flat ones.
 
-*Why:* perception judges the mass of a shape, not its bounding box. Geometric centring of asymmetric shapes looks off-centre.
+*Why:* an icon with more visual weight on one side looks off-centre when centred geometrically, and the adjustment, though small, is visible [S34]. Typefaces overshoot round and pointed capitals for the same reason [S35].
 
 ### LAY-11 · Use symmetry with a reason
 Strength: MAY · Evidence: craft

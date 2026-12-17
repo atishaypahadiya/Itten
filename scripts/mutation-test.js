@@ -35,6 +35,7 @@ import { inspect, loadSystem } from '../inspector/inspect.js';
 import { findingsOf, view } from '../inspector/finding.js';
 import { fix, stepsWithin } from '../inspector/fix.js';
 import { readArgs } from '../inspector/usage.js';
+import { encodePng } from '../inspector/png.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FONT = join(ROOT, 'library', 'assets', 'fonts', 'atkinson-hyperlegible-next', 'atkinson-hyperlegible-next-latin-wght-normal.woff2');
@@ -56,6 +57,15 @@ const rem = (px) => `${Number((px / 16).toFixed(4))}rem`;
 const WIDTHS = [null, '(max-width: 500px)', '(min-width: 1200px)'];
 const at = (media, css) => (media ? `@media ${media} { ${css} }` : css);
 const RUNNING = 'A paragraph long enough to run to several lines at any width, so that the length of its lines can be measured: the characters in each line but the last, averaged over the lines. The column it sits in decides that length, and the system says how long a line of running text should be.';
+// A sentence of nine short words drawn from a slot's name, one line wide at
+// 320 px: no two slots share a sentence, and no word is on a pattern list.
+const WORDS = 'oak elm fir yew ash bay cove dune fen glen hill isle lake moor pond reef rock sand tarn vale wood bell drum harp horn lute pipe gong reed bow kite boat cart sled raft mill barn shed loft hall gate wall well'.split(' ');
+export function phrase(S, part) {
+  let h = 2166136261;
+  for (const c of `${S}/${part}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const r = rng(h >>> 0), w = Array.from({ length: 9 }, () => r.pick(WORDS));
+  return `${w[0][0].toUpperCase()}${w[0].slice(1)} ${w.slice(1).join(' ')}.`;
+}
 
 // Each operator: the check that must catch it, a slot's clean markup and
 // rule, and mutate(), which returns the defect: css to add after the clean
@@ -158,6 +168,84 @@ export const OPERATORS = [
     markup: () => '<p class="small">Set in <span class="fa">one face</span> and <span class="fb">another</span>.</p>',
     clean: () => '',
     mutate: (r, S) => { const [a, b] = r.pick([['serif', 'monospace'], ['monospace', 'serif']]); return { css: `${S} .fa { font-family: ${a}; } ${S} .fb { font-family: ${b}; }`, media: null, what: `${a} and ${b} beside the text face: three typefaces`, fixable: null }; } },
+  // The page's text, images and focus (0.7). A slot's markup repeats on every
+  // page by design, so only the repeated-copy slots are judged for repeated
+  // copy (makePage marks the others), and their sentences are drawn from the
+  // slot's name, so no two slots share one.
+  { id: 'long-section', check: 'section-density',
+    markup: () => '<p class="dense">A short paragraph.</p>',
+    clean: () => '',
+    mutate: (r, S) => {
+      const words = r.pick([true, false]);
+      return words
+        ? { markup: `<p class="dense">${RUNNING} ${RUNNING} ${RUNNING}</p>`, media: null, what: `${3 * RUNNING.split(' ').length} words in one section, over the 160 declared`, fixable: null }
+        : { markup: `<p class="dense">${RUNNING}</p>`, css: `${S} .dense { max-width: 8em; }`, media: null, what: 'a paragraph 8em wide, over the 16 lines declared', fixable: null };
+    } },
+  { id: 'said-twice', check: 'repeated-copy',
+    markup: (S) => `<article><p class="small">${phrase(S, 'a')}</p></article><article><p class="small">${phrase(S, 'b')}</p></article>`,
+    clean: () => '',
+    mutate: (r, S) => {
+      const a = phrase(S, 'a'), how = r.pick(['same', 'case', 'longer']);
+      const again = how === 'same' ? a : how === 'case' ? a.replace(/\.$/, '!').toUpperCase() : a.replace(/\.$/, ' too.');
+      return { markup: `<article><p class="small">${a}</p></article><article><p class="small">${again}</p></article>`, media: null, what: `a sentence said again in a second article${how === 'same' ? '' : how === 'case' ? ', in capitals and with other punctuation' : ', with a word added'}`, fixable: null };
+    } },
+  { id: 'placeholder', check: 'placeholder-text',
+    markup: () => '<p class="ph">The notes were written by Ada Lovelace.</p>',
+    clean: () => '',
+    mutate: (r) => {
+      const [m, what] = r.pick([
+        ['<p class="ph">Lorem ipsum dolor sit amet.</p>', 'lorem ipsum'],
+        ['<p class="ph">The notes were written by [Your name].</p>', 'a template blank, [Your name]'],
+        ['<p class="ph">The notes were written on 2026-XX-XX.</p>', 'a date left as 2026-XX-XX'],
+        ['<p class="ph">The notes were written by INSERT_AUTHOR.</p>', 'a template blank, INSERT_AUTHOR'],
+        ['<p><button type="button" class="act">Button</button></p>', 'a button labelled "Button"'],
+        ['<p class="ph">The notes are <a href="#notes">Link</a>.</p>', 'a link labelled "Link"'],
+        ['<h3 class="ph-h">Heading</h3>', 'a heading that says "Heading"'],
+      ]);
+      return { markup: m, media: null, what, fixable: null };
+    } },
+  { id: 'writing', check: 'writing-pattern',
+    markup: () => '<p class="wp">To see the plan, open the second page.</p>',
+    clean: () => '',
+    mutate: (r, S) => {
+      const [m, what] = r.pick([
+        ['<p class="wp">In order to see the plan, open the second page.</p>', '"in order to"'],
+        ['<p class="wp">The second page will facilitate the plan.</p>', '"facilitate"'],
+        ['<p class="wp">I hope this helps, and the plan is on the second page.</p>', 'a chatbot\'s reply'],
+        ['<p class="wp">To see the plan, open the **second** page.</p>', 'Markdown shown as text'],
+        ['<p class="wp">To see the plan, <a href="#plan">click here</a>.</p>', 'a link that says "click here"'],
+        ['<p class="wp">The plan is seamless on the second page.</p>', '"seamless", on the system\'s voice list'],
+        [null, 'capitals across lines'],
+      ]);
+      return m ? { markup: m, media: null, what, fixable: null } : { css: `${S} .wp { text-transform: uppercase; max-width: 8em; }`, media: null, what, fixable: null };
+    } },
+  { id: 'broken-image', check: 'image-broken',
+    markup: () => '<img class="pic" src="../img/photo-640x480.png" alt="A gradient">',
+    clean: (S) => `${S} .pic { display: block; width: 160px; height: 120px; }`,
+    mutate: (r) => { const [src, what] = r.pick([['../img/not-an-image.png', 'a file that is not an image'], ['data:image/png;base64,iVBORw0KGgo=', 'a PNG cut off after its signature']]); return { markup: `<img class="pic" src="${src}" alt="A gradient">`, media: null, what, fixable: null }; } },
+  { id: 'soft-image', check: 'image-scale',
+    markup: () => '<img class="pic" src="../img/photo-640x480.png" alt="A gradient">',
+    clean: (S) => `${S} .pic { display: block; width: 160px; height: 120px; }`,
+    mutate: (r) => { const n = r.pick([40, 80]); return { markup: `<img class="pic" src="../img/photo-${n}x${n * 3 / 4}.png" alt="A gradient">`, media: null, what: `a ${n} × ${n * 3 / 4} image drawn at 160 × 120 px`, fixable: null }; } },
+  { id: 'stretched-image', check: 'image-aspect',
+    markup: () => '<img class="pic" src="../img/photo-640x480.png" alt="A gradient">',
+    clean: (S) => `${S} .pic { display: block; width: 160px; height: 120px; }`,
+    mutate: (r, S) => { const [w, h] = r.pick([[160, 80], [160, 100], [120, 120], [200, 120]]), media = r.pick(WIDTHS); return { css: at(media, `${S} .pic { width: ${w}px; height: ${h}px; }`), media, what: `a 4:3 image drawn at ${w} × ${h} px`, fixable: null }; } },
+  { id: 'no-focus', check: 'focus-visible',
+    markup: () => '<button type="button" class="act">Save</button>',
+    clean: () => '',
+    // A ring at 1.5:1 is drawn but cannot be found (an error); a 1 px ring at
+    // 3:1 or more is visible and under SC 2.4.13's 2 px (info).
+    mutate: (r, S) => {
+      const [rule, what, severity] = r.pick([
+        [':focus { outline: none; }', 'outline: none on :focus', 'error'],
+        [':focus-visible { outline: 0; }', 'outline: 0 on :focus-visible', 'error'],
+        [':focus { outline-color: transparent; }', 'a transparent outline on :focus', 'error'],
+        [':focus-visible { outline: 2px solid #D2D2D2; outline-offset: 2px; }', 'a 2 px ring at 1.5:1 against the white ground', 'error'],
+        [':focus-visible { outline: 1px solid #5C5C5C; outline-offset: 3px; }', 'a 1 px ring at 6.7:1, visible and under WCAG 2.4.13', 'info'],
+      ]), media = r.pick(WIDTHS);
+      return { css: at(media, `${S} .act${rule}`), media, what, severity, fixable: null };
+    } },
 ];
 // The control: a mutant that changes nothing. It must be reported missed.
 export const IDENTITY = { id: 'identity', check: 'spacing-scale',
@@ -170,6 +258,9 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: var(-
 .small { font-size: 0.875rem; line-height: 1.25rem; }
 .byline { width: min-content; }
 .byline .whole { white-space: nowrap; }
+.act { min-width: 2.75rem; min-height: 2.75rem; padding: 0 1rem; }
+.ph-h { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+a { color: inherit; }
 @keyframes m-pulse { to { opacity: 0.6; } }
 @keyframes m-width { to { width: 12rem; } }
 @keyframes m-height { to { height: 2rem; } }
@@ -185,20 +276,34 @@ export function makePage(seed, { slots = 1, operators = OPERATORS, mutated = () 
     const slot = `m-${op.id}-${k}`, S = `#${slot}`;
     const m = op.mutate(r, S);   // drawn whether or not it is used, so a seed gives the same mutants on every page made from it
     const on = mutated(op, k) && (!op.perPage || k <= op.perPage);
-    html.push(`  <section id="${slot}">\n    ${on && m.markup ? m.markup : op.markup()}\n  </section>`);
+    const exempt = op.check === 'repeated-copy' ? '' : ' data-itten-ignore="repeated-copy" data-itten-ignore-subtree';
+    html.push(`  <section id="${slot}"${exempt}>\n    ${on && m.markup ? m.markup : op.markup(S)}\n  </section>`);
     const own = on && m.clean !== undefined ? `/* mutant ${slot}: ${m.what} */\n${m.clean}` : op.clean(S);
     if (own) css.push(own);
-    if (on) { if (m.css) css.push(`/* mutant ${slot}: ${m.what} */\n${m.css}`); mutants.push({ id: `${seed}-${slot}`, slot, operator: op.id, check: op.check, what: m.what, media: m.media ?? null, fixable: m.fixable ?? null, ...(m.css ? { css: m.css } : m.clean !== undefined ? { css: m.clean } : { markup: m.markup }) }); }
+    if (on) { if (m.css) css.push(`/* mutant ${slot}: ${m.what} */\n${m.css}`); mutants.push({ id: `${seed}-${slot}`, slot, operator: op.id, check: op.check, what: m.what, media: m.media ?? null, fixable: m.fixable ?? null, ...(m.severity ? { severity: m.severity } : {}), ...(m.css ? { css: m.css } : m.clean !== undefined ? { css: m.clean } : { markup: m.markup }) }); }
   }
   const page = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<link rel="stylesheet" href="../base.css">\n<link rel="stylesheet" href="m.css">\n</head>\n<body>\n<main>\n  <h1>${title}</h1>\n${html.join('\n')}\n</main>\n</body>\n</html>\n`;
   return { files: { 'index.html': page, 'm.css': css.join('\n') + '\n' }, mutants };
+}
+
+// A gradient under a 4 px checker: drawn too large, the checker goes soft,
+// so a crop shows what the finding says.
+export function picture(w, h) {
+  const px = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, d = ((x >> 2) + (y >> 2)) % 2 ? 30 : -30;
+    px[i] = 70 + Math.round(120 * x / w) + d; px[i + 1] = 100 + d; px[i + 2] = 190 - Math.round(90 * y / h) + d; px[i + 3] = 255;
+  }
+  return encodePng(w, h, px);
 }
 
 // Which mutants a report caught, and what else it found.
 export function score(mutants, report) {
   const all = findingsOf(report).map(view);
   const inSlot = (f, slot) => (f.elements ?? []).some((e) => e.sel === `#${slot}` || e.sel.startsWith(`#${slot} `));
-  const rows = mutants.map((m) => ({ ...m, caught: all.some((f) => f.check === m.check && inSlot(f, m.slot)) }));
+  // A mutant that names a severity is caught only at that severity: a focus
+  // ring that is visible but thin must be info, never the error.
+  const rows = mutants.map((m) => ({ ...m, caught: all.some((f) => f.check === m.check && inSlot(f, m.slot) && (!m.severity || f.severity === m.severity)) }));
   const side = [], falsePositives = [];
   for (const f of all) {
     const own = mutants.filter((m) => inSlot(f, m.slot));
@@ -217,6 +322,9 @@ export async function run({ pages = 1, slots = 1, seed = 1, fixer = false, keep 
   mkdirSync(join(site, 'fonts'), { recursive: true });
   cpSync(join(ROOT, 'fixtures', 'fix', 'base.css'), join(site, 'base.css'));
   cpSync(FONT, join(site, 'fonts', 'atkinson-hyperlegible-next-latin-wght-normal.woff2'));
+  mkdirSync(join(site, 'img'));
+  for (const [w, h] of [[640, 480], [80, 60], [40, 30]]) writeFileSync(join(site, 'img', `photo-${w}x${h}.png`), picture(w, h));
+  writeFileSync(join(site, 'img', 'not-an-image.png'), 'This file is text, not a picture.\n');
   const put = (name, files) => { mkdirSync(join(site, name), { recursive: true }); for (const [f, text] of Object.entries(files)) writeFileSync(join(site, name, f), text); };
   const port = 5775 + Math.floor(Math.random() * 200);
   const server = await start(port, site);

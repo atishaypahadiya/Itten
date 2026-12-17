@@ -28,28 +28,25 @@ Over the course of an interaction, people should be able to tell:
 *Why:* this is Apple's working definition of good feedback [S12][S1].
 
 ### FBK-03 · Show progress honestly
-Strength: SHOULD · Evidence: craft
+Strength: SHOULD · Evidence: platform
 
-Use a determinate progress indicator when the total is known and an indeterminate one only when it is not. Never fake progress that stalls at 99%. For content loads, prefer placeholders shaped like the coming content over a centred spinner.
+Use a determinate progress indicator when the total is known and an indeterminate one only when it is not. Report progress as accurately as possible: never race to 90% and then stall. When a whole page loads, prefer placeholders shaped like the coming content over a spinner; keep spinners for a single module.
 
-*Why:* honest progress preserves trust and lets people decide whether to wait.
+*Why:* progress that races and then hangs makes people wonder whether the app still works, and can feel deceptive [S40]. A skeleton of the page tells people what is coming [S41].
 
 ## States
 
 ### FBK-04 · Design every state, not only the full one
-Strength: MUST · Evidence: craft
+Strength: SHOULD · Evidence: platform
 
-Every screen and component needs designed versions of:
+Screens and components need designed versions of:
 - **empty** (first use, and no results);
 - **loading**;
-- **partial**;
-- **full**;
 - **error**;
 - **offline**;
-- **disabled**;
-- **long content** (overflowing text, many items).
+- **disabled** (components).
 
-*Why:* the full state is the state seen least often during real use, and the others are where people get stuck.
+*Why:* a list with no items or a search with no results should be designed to prevent confusion, not left as an afterthought [S42]. Showing nothing while content loads reads as a problem [S43]. An app should say when it is offline and what still works [S44], and an error or a disabled control each needs a state of its own [S45].
 
 ### FBK-05 · Prefer undo to confirmation
 Strength: SHOULD · Evidence: platform

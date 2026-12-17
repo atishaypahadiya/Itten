@@ -86,6 +86,12 @@ Title: Itten project system. A project's own closed design system, derived from 
 | `hairline` | object |  |  |  |
 | `hairline.width` | number |  | above 0 | Hairline width in CSS px, usually 1. |
 | `hairline.dpr` | array of number |  |  | Device pixel ratios hairlines must land on whole device pixels for. |
+| `density` | object |  |  | WRT-02, NAV-05: the most text the project allows, read by section-density. Each is optional; without the object, section-density reports nothing. |
+| `density.wordsPerSection` | integer |  | minimum 1 | Words in one section: the text under one heading, or in one landmark before its first heading. |
+| `density.wordsAboveFold` | integer |  | minimum 1 | Words on the first screen, at each width. |
+| `density.linesPerParagraph` | integer |  | minimum 1 | Lines in one paragraph, at each width. |
+| `voice` | object |  |  | WRT-01: the project's own voice. writing-pattern reports each pattern in avoid as a warning. |
+| `voice.avoid` | array of string or object |  |  | Words or patterns the project's voice avoids: a regular expression, matched without case on each sentence, or an object with the pattern and why. |
 
 ## `schema/overrides.schema.json`
 
@@ -96,7 +102,7 @@ Title: Itten overrides. A project's departures from its system and from Itten's 
 | `$schema` | string |  |  |  |
 | `overrides` | array of items | yes |  |  |
 | `overrides[].rule` | string | yes | pattern `^[A-Z]{3}-[0-9]{2}$` | The rule set aside, by its ID in protocol/03-craft.md or reference/, such as LAY-10 or CRF-16. |
-| `overrides[].check` | "page-load" or "timed-out" or "contrast" or "font-fallback" or "overflow" or "clipping" or "overlap" or "broken-word" or "target-size" or "spacing-scale" or "type-scale" or "text-resize" or "spacing-unit" or "near-miss-edge" or "sibling-gaps" or "radius" or "radius-concentric" or "hairline-subpixel" or "widow" or "orphan" or "rag" or "hyphenation" or "text-wrap-balance" or "text-wrap-pretty" or "hanging-punctuation" or "line-start" or "optical-margin" or "measure" or "typefaces" or "heading-order" or "group-ratio" or "grid" or "undeclared-colour" or "accent-share" or "flash" or "reduced-motion" or "motion-timing" or "motion-layout" or "frame-timing" |  |  | The inspector check that reports it, when there is one. Pair it with data-itten-ignore on the element (and data-itten-ignore-subtree to cover what is inside it). |
+| `overrides[].check` | "page-load" or "timed-out" or "contrast" or "font-fallback" or "overflow" or "clipping" or "overlap" or "broken-word" or "target-size" or "spacing-scale" or "type-scale" or "text-resize" or "spacing-unit" or "near-miss-edge" or "sibling-gaps" or "radius" or "radius-concentric" or "hairline-subpixel" or "widow" or "orphan" or "rag" or "hyphenation" or "text-wrap-balance" or "text-wrap-pretty" or "hanging-punctuation" or "line-start" or "optical-margin" or "measure" or "typefaces" or "heading-order" or "group-ratio" or "grid" or "undeclared-colour" or "accent-share" or "section-density" or "repeated-copy" or "placeholder-text" or "writing-pattern" or "image-broken" or "image-scale" or "image-aspect" or "focus-visible" or "flash" or "reduced-motion" or "motion-timing" or "motion-layout" or "frame-timing" |  |  | The inspector check that reports it, when there is one. Pair it with data-itten-ignore on the element (and data-itten-ignore-subtree to cover what is inside it). |
 | `overrides[].selector` | string |  |  | A CSS selector for the elements the override covers. |
 | `overrides[].scope` | string |  |  | Where the override applies when a selector cannot say it, such as "every chart label" or "print stylesheet". |
 | `overrides[].value` | string |  |  | What the system or the rule asks for. |

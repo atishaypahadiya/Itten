@@ -50,7 +50,7 @@ Strength: SHOULD · Verified by: manual: at 400% zoom, measure from the top of a
 
 Where text must align with or be centred against a non-text box (a label in a button, a heading beside an image, text in a padded card), trim its box to cap height and baseline with `text-box: trim-both cap alphabetic`. Where the property is unsupported, apply the equivalent negative margins computed from the font's metrics.
 
-*Why:* a line box includes half-leading and the font's ascent and descent, so untrimmed text sits visibly low in buttons and below the top edge of images beside it. Trimming makes spacing measure what the eye sees. Cites: LAY-10; CSS Inline Layout Module Level 3 (`text-box`, `text-box-trim`, `text-box-edge`).
+*Why:* a line box includes half-leading and the font's ascent and descent, so untrimmed text sits visibly low in buttons and below the top edge of images beside it. Trimming makes spacing measure what the eye sees. Cites: CSS Inline Layout Module Level 3 (`text-box`, `text-box-trim`, `text-box-edge`).
 
 Support, as of 15 November 2026: Chrome and Edge 133, Safari 18.2, and Firefox 154, which made the `text-box` properties Baseline newly available in August 2026 (web.dev, below). The specification is still a draft.
 

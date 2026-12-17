@@ -95,7 +95,7 @@ const anchored = (file, re, what) => {
 const T = (file, re, ...what) => anchored(file, re, what);
 const SETTLE_AT = (/const scale = Math\.min\((\d+), Math\.max\(1, (\d+) \/ index\)\);/.exec(INSPECT) ?? [])[2] ?? (fail('inspect.js: the settle scale was not found'), '');
 const SETTLE_MAX = (/const scale = Math\.min\((\d+), Math\.max\(1, (\d+) \/ index\)\);/.exec(INSPECT) ?? [])[1];
-const C = 'inspector/collect.js', Y = 'inspector/typography.js', I = 'inspector/inspect.js', M = 'inspector/motion.js', S = 'inspector/structure.js';
+const C = 'inspector/collect.js', Y = 'inspector/typography.js', I = 'inspector/inspect.js', M = 'inspector/motion.js', S = 'inspector/structure.js', N = 'inspector/content.js';
 const THRESHOLDS = {
   'page-load': [
     ...T(I, /waitForLoadState\('networkidle', \{ timeout: (\d+) \}\)/, 'ms for the network to go quiet after the load event; longer is a warning'),
@@ -166,6 +166,24 @@ const THRESHOLDS = {
     ...T(S, /Math\.max\(16, Math\.round\(vw \/ (\d+)\)\)/, 'points across the screen, about, read for the share'),
     ...T(S, /top < vh \* (\d+); top \+= vh/, 'screens, the most read'),
   ],
+  'section-density': [],
+  'repeated-copy': [
+    ...T(N, /if \(words\.length < (\d+)\) continue;/, 'words, the shortest sentence compared'),
+    ...T(N, /shared \/ \(x\.runs\.size \+ y\.runs\.size - shared\) >= ([\d.]+);/, 'of their three-word runs shared, above which two sentences are the same'),
+    ...T(N, /if \(sents\.length >= (\d+)\) break;/, 'sentences, the most compared'),
+  ],
+  'placeholder-text': [],
+  'writing-pattern': [
+    ...T(N, /if \(letters < (\d+) \|\| !live\(b, check\)\) continue;/, 'letters, the fewest in a block in capitals that is judged'),
+    ...T(N, /if \(lines\(b\) < (\d+)\) continue;/, 'lines, the fewest in a block in capitals that is reported'),
+  ],
+  'image-broken': [],
+  'image-scale': T(N, /if \(scale > ([\d.]+)\) report\('image-scale'/, 'times its pixels, the most an image may be drawn across in device pixels'),
+  'image-aspect': T(N, /if \(Math\.abs\(drift - 1\) > ([\d.]+)\) report\('image-aspect'/, 'of its proportions, the most an image may be stretched along one axis'),
+  'focus-visible': [
+    ...T(I, /const FOCUS_STOPS = (\d+), FOCUS_PAD = (\d+), FOCUS_CONTRAST = (\d+);/, 'Tab stops, the most judged', 'px around the element in which focus must change a pixel', ':1, the change of contrast at which a pixel counts as changed (WCAG 2.4.13)'),
+    ...T(N, /q\.left - p\.left > (\d+)/, 'px, the farthest a wrapper may stand from the element on any side and still be read with it'),
+  ],
   flash: [
     ...T(I, /const FLASH_AREA = (\d+);/, 'px², the smallest area counted'),
     ...T(I, /if \(Math\.abs\(x - y\) >= ([\d.]+) && Math\.min\(x, y\) < ([\d.]+)\) n\+\+;/, 'the least change in relative luminance that counts', 'the relative luminance the darker state must be under'),
@@ -185,7 +203,7 @@ const THRESHOLDS = {
 // ------------------------------------------------------- private tables
 const listConst = (name) => { const m = INSPECT.match(new RegExp(`^const ${name} = \\[([^\\]]*)\\];`, 'm')); if (!m) { fail(`inspect.js: no ${name} table`); return []; } return m[1].split(',').map((s) => s.trim().replace(/^'|'$/g, '')).filter(Boolean); };
 const setConst = (name) => { const m = INSPECT.match(new RegExp(`^const ${name} = new Set\\(\\[([^\\]]*)\\]\\);`, 'm')); if (!m) { fail(`inspect.js: no ${name} set`); return []; } return m[1].split(',').map((s) => s.trim().replace(/^'|'$/g, '')).filter(Boolean); };
-const LAYOUT = listConst('LAYOUT'), ENGINE_CHECKS = listConst('ENGINE_CHECKS'), TEXT200 = listConst('TEXT200'), TYPO = listConst('TYPO'), STRUCT = listConst('STRUCT');
+const LAYOUT = listConst('LAYOUT'), ENGINE_CHECKS = listConst('ENGINE_CHECKS'), TEXT200 = listConst('TEXT200'), TYPO = listConst('TYPO'), STRUCT = listConst('STRUCT'), CONTENT = listConst('CONTENT');
 const MOTION = setConst('MOTION_CHECKS');
 const VIEW_H = Number((/^const VIEW_H = (\d+);/m.exec(INSPECT) ?? [])[1]);
 const MAX_CROPS = [...new Set([...INSPECT.matchAll(/maxCrops \?\? (\d+)/g)].map((m) => m[1]))];
@@ -200,6 +218,8 @@ const passesOf = (id) => {
   if (LAYOUT.includes(id)) p.push('layout sweep');
   if (TYPO.includes(id)) p.push('layout sweep (line checks)');
   if (STRUCT.includes(id)) p.push('layout sweep (structure checks)');
+  if (CONTENT.includes(id)) p.push('layout sweep (text and images)');
+  if (id === 'focus-visible') p.push('layout sweep (keyboard focus)');
   if (id === 'contrast' || id === 'font-fallback' || id === 'typefaces') p.push('contrast and fonts (light and dark)');
   if (id === 'optical-margin') p.push('contrast and fonts (light)');
   if (TEXT200.includes(id) || id === 'text-resize' || id === 'spacing-unit') p.push('text doubled');
@@ -291,7 +311,7 @@ const ids = Object.keys(insp.CHECKS);
 for (const id of ids) { if (!checkDocs.has(id)) fail(`${id} is in CHECKS and has no row in protocol/04-inspect.md, The checks`); if (!(id in THRESHOLDS)) fail(`${id} has no entry in this script's THRESHOLDS`); }
 for (const id of checkDocs.keys()) if (!insp.CHECKS[id]) fail(`protocol/04-inspect.md names ${id}, which is not in CHECKS`);
 const fast = new Set(insp.FAST_CHECKS);
-const needs = { 'hanging-punctuation': 'a system file that sets `type.hangingPunctuation`', 'motion-timing': 'a system file with `motion.durations` or `motion.easings`' };
+const needs = { 'section-density': 'a system file with `density`', 'hanging-punctuation': 'a system file that sets `type.hangingPunctuation`', 'motion-timing': 'a system file with `motion.durations` or `motion.easings`' };
 files['checks.md'] = [
   HEAD('Checks', '`CHECKS` in `inspector/inspect.js` and the thresholds in `inspector/`'),
   `Itten ${pkg.version} has ${ids.length} checks, in the order of \`CHECKS\`. A threshold is the value written in the code; the file it is read from is named beside it. A timed finding can be lowered to \`info\` ("timing unreliable") on a loaded machine or a software renderer.`, '',

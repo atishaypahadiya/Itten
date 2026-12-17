@@ -61,11 +61,11 @@ Use thicker, more opaque materials where text and fine detail must stay legible,
 *Why:* system settings change how materials render, so a material chosen for its tint will drift [S8].
 
 ### SHP-08 · Shadows describe height, consistently
-Strength: SHOULD · Evidence: craft
+Strength: SHOULD · Evidence: platform
 
-If an interface uses shadows, assume one light source and derive every shadow from a small set of elevation levels. Higher elements get larger, softer and more offset shadows. Never mix light directions.
+If an interface uses shadows, derive every shadow from a small set of elevation levels, and use each level the same way throughout. Higher elements get larger, softer shadows.
 
-*Why:* shadows are read as physical height. Inconsistent shadows describe an impossible scene.
+*Why:* a shadow's size and softness express the distance between two surfaces, so shadows have to be used consistently to be read as height [S38]. Material keeps to a handful of levels for this reason [S38].
 
 ### SHP-09 · Prefer translucency to opaque panels in spatial interfaces
 Strength: SHOULD · Evidence: platform · Applies to: visionOS
@@ -89,3 +89,10 @@ Strength: MUST · Evidence: platform
 Scale artwork uniformly to fill its frame, accepting some cropping. Never stretch an image along one axis.
 
 *Why:* distortion is immediately visible and reads as a defect [S3].
+
+### SHP-12 · Give raster images the pixels they are drawn with
+Strength: SHOULD · Evidence: platform
+
+A bitmap image has at least as many pixels as the device pixels it is drawn across. Serve larger sources to denser screens (`srcset`).
+
+*Why:* a raster image looks grainy when drawn larger than its size [S47], and high-resolution displays demand images with more pixels [S46].

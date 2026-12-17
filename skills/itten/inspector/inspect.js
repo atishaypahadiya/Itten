@@ -19,6 +19,8 @@ import { platform, release, cpus, totalmem, loadavg } from 'node:os';
 import { collect } from './collect.js';
 import { typography } from './typography.js';
 import { structure } from './structure.js';
+import { content, focused } from './content.js';
+import { PLACEHOLDERS, WRITING } from './patterns.js';
 import { motionInit, motionReport, benchmarkIndex } from './motion.js';
 import { decodePng, encodePng, upscale, outline } from './png.js';
 import { renderHtml } from './report-html.js';
@@ -72,6 +74,14 @@ export const CHECKS = {
   'grid': { title: 'Off the declared grid', rule: 'LAY-07 · LAY-09' },
   'undeclared-colour': { title: 'Colours that are none of the roles', rule: 'COL-06' },
   'accent-share': { title: 'A role over its declared share', rule: 'COL-09 · COL-05' },
+  'section-density': { title: 'Text per section and per screen', rule: 'WRT-02 · NAV-05' },
+  'repeated-copy': { title: 'The same sentence in several sections', rule: 'WRT-02' },
+  'placeholder-text': { title: 'Placeholder text', rule: 'WRT-12' },
+  'writing-pattern': { title: 'Writing patterns to avoid', rule: 'WRT-02 · WRT-03 · WRT-13 · WRT-14' },
+  'image-broken': { title: 'Images that drew nothing', rule: 'CRF-15' },
+  'image-scale': { title: 'Images enlarged past their pixels', rule: 'SHP-12' },
+  'image-aspect': { title: 'Images stretched out of proportion', rule: 'SHP-11' },
+  'focus-visible': { title: 'Focus that cannot be seen', rule: 'INT-10 · WCAG 2.4.7 · WCAG 2.4.13' },
   'flash': { title: 'Flashing', rule: 'CRF-29 · MOT-09 · WCAG 2.3.1' },
   'reduced-motion': { title: 'Motion under Reduce Motion', rule: 'CRF-18 · MOT-08' },
   'motion-timing': { title: 'Durations and easings off the system', rule: 'CRF-26 · MOT-07' },
@@ -122,6 +132,9 @@ const TYPO = ['widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'tex
 // Structure against what the page and the system file declare
 // (structure.js), in Chromium at every width of the sweep, in light mode.
 const STRUCT = ['heading-order', 'group-ratio', 'grid', 'undeclared-colour', 'accent-share'];
+// The page's text and images (content.js), with structure; focus-visible
+// from the keyboard, in Chromium at every width of the sweep, in light mode.
+const CONTENT = ['section-density', 'repeated-copy', 'placeholder-text', 'writing-pattern', 'image-broken', 'image-scale', 'image-aspect'];
 const VIEW_H = 900;
 export const DEFAULT_WIDTHS = [320, 768, 1440, 1920];
 // Android's compact width class is under 600 dp, where 99.96% of phones in
@@ -141,7 +154,7 @@ export const FAST_WIDTHS = [320, 768, 1440];
 // Firefox; motion.
 export const PASSES = ['scan', 'light', 'contrast', '200', 'resize', '2x', 'engines', 'motion'];
 export const FAST_PASSES = ['light'];
-export const FAST_CHECKS = [...new Set(['spacing-scale', 'type-scale', 'near-miss-edge', 'sibling-gaps', 'radius', 'radius-concentric', 'target-size', 'overflow', 'clipping', 'overlap', 'broken-word', 'hairline-subpixel', 'widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'text-wrap-pretty', 'hanging-punctuation', 'line-start', 'measure', 'heading-order', 'group-ratio', 'grid', 'undeclared-colour', 'accent-share', 'page-load'])];
+export const FAST_CHECKS = [...new Set(['spacing-scale', 'type-scale', 'near-miss-edge', 'sibling-gaps', 'radius', 'radius-concentric', 'target-size', 'overflow', 'clipping', 'overlap', 'broken-word', 'hairline-subpixel', 'widow', 'orphan', 'rag', 'hyphenation', 'text-wrap-balance', 'text-wrap-pretty', 'hanging-punctuation', 'line-start', 'measure', 'heading-order', 'group-ratio', 'grid', 'undeclared-colour', 'accent-share', ...CONTENT, 'focus-visible', 'page-load'])];
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong', '-apple-system', 'blinkmacsystemfont']);
 const PLATFORM_UI = /^(segoe ui|roboto|helvetica neue|helvetica|arial|ubuntu|oxygen|oxygen-sans|cantarell|fira sans|droid sans|noto sans|open sans|sf pro( text| display)?|san francisco|liberation sans)$/i;
 
@@ -291,6 +304,95 @@ async function settle(page) {
     new Promise((r) => setTimeout(r, 2000)),
   ])).catch(() => {});
   await page.waitForTimeout(120);
+}
+
+// focus-visible (INT-10, WCAG 2.4.7): Tab through the page, as a keyboard
+// user does, so :focus-visible applies. At each stop the area around the
+// element is captured focused and then blurred; WCAG's focus indicator is
+// "pixels that are changed", and a pixel counts as changed at the 3:1 change
+// of contrast SC 2.4.13 measures. Text fields are left out: WCAG counts their caret, and a caret
+// blinks. An element drawn off the screen when focused cannot be judged here.
+// The light pass holds animations still (freeze), so a ring that arrives by a
+// transition would never arrive: for this check only, transitions take no
+// time. The first 40 stops, as the motion pass takes.
+const FOCUS_STOPS = 40, FOCUS_PAD = 8, FOCUS_CONTRAST = 3;
+// The area, in CSS px², of the pixels whose focused colour has at least 3:1
+// contrast with the same pixel unfocused (WCAG 2.2, SC 2.4.13). Pixels that
+// focus only nudges, as antialiasing, fall below it (its Note 3).
+function indicatorArea(a, b, cssWidth) {
+  const x = decodePng(a), y = decodePng(b);
+  if (x.width !== y.width || x.height !== y.height || x.channels !== y.channels) return Infinity;
+  let n = 0;
+  for (let i = 0; i < x.data.length; i += x.channels) {
+    const p = lum([x.data[i], x.data[i + 1], x.data[i + 2]]), q = lum([y.data[i], y.data[i + 1], y.data[i + 2]]);
+    if ((Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) >= FOCUS_CONTRAST) n++;
+  }
+  const scale = x.width / cssWidth;
+  return n / (scale * scale);
+}
+async function focusIssues(page) {
+  const issues = [], tally = { judged: 0, meets: 0, browser: 0 };
+  const start = await page.evaluate(() => {
+    document.activeElement?.blur?.();
+    const st = document.createElement('style');
+    st.id = '__itten-focus';
+    st.textContent = '*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }';
+    document.head.append(st);
+    return [window.scrollX, window.scrollY];
+  });
+  const still = () => page.evaluate(() => Promise.race([
+    Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))),
+    new Promise((r) => setTimeout(r, 600)),
+  ])).catch(() => {});
+  const cdp = await page.context().newCDPSession(page).catch(() => null);
+  if (cdp) await cdp.send('Animation.enable').catch(() => {});
+  const hold = (rate) => cdp?.send('Animation.setPlaybackRate', { playbackRate: rate }).catch(() => {});
+  const seen = new Set();
+  try {
+    for (let i = 0; i < FOCUS_STOPS; i++) {
+      await page.keyboard.press('Tab');
+      await still();
+      // Tab scrolls a stop just inside the screen's edge, where a ring drawn
+      // outside it would be cut off; in the middle, all of it is seen.
+      await page.evaluate(() => document.activeElement?.scrollIntoView?.({ block: 'center', inline: 'nearest' })).catch(() => {});
+      const f = await page.evaluate(focused, FOCUS_PAD);
+      if (!f || seen.has(f.element.sel)) break;
+      seen.add(f.element.sel);
+      if (f.offscreen || f.typing || f.clip.width < 1 || f.clip.height < 1) continue;
+      // An animation that never ends (a pulse, a growing box above) moves
+      // what is under the clip between the two shots, so animations are held
+      // for them. The stop's own finite animations have finished by now.
+      await hold(0);
+      const on = await page.screenshot({ clip: f.clip, fullPage: true });
+      await page.evaluate(() => document.activeElement?.blur?.());
+      const off = await page.screenshot({ clip: f.clip, fullPage: true });
+      await hold(1);
+      // Back to the element, so the next Tab goes on from it.
+      await page.evaluate((sel) => { try { document.querySelector(sel)?.focus({ preventScroll: true }); } catch {} }, f.element.sel);
+      tally.judged++;
+      // Areas of a 1 and a 2 CSS px perimeter of the box, a rounded rectangle
+      // of radius r: 2w + 2h - (8 - 2π)r and 4w + 4h - (16 - 4π)r (Understanding
+      // 2.4.13). 2.4.7 sets no size; Itten asks for half of what 2.4.13 does,
+      // so an indicator too thin or too faint to find fails.
+      const area = Math.round(indicatorArea(on, off, f.clip.width)), what = f.element.label.split('.')[0], { w: bw, h: bh, r } = f.box;
+      const thin = Math.round(2 * bw + 2 * bh - (8 - 2 * Math.PI) * r), full = Math.round(4 * bw + 4 * bh - (16 - 4 * Math.PI) * r);
+      if (area < thin) {
+        issues.push({ check: 'focus-visible', severity: 'error', key: f.element.sel, count: 1, marks: [], crop: 'union', elements: [f.element],
+          message: `Focus not visible: focus on this ${what} changes ${area} px² by 3:1 or more, less than a 1 px line around it (${thin} px²), so a keyboard user cannot see where they are (WCAG 2.4.7; change of contrast and perimeter as SC 2.4.13 measures them; failure F78).` });
+        continue;
+      }
+      // The browser's own indicator is outside 2.4.13 (its second exception).
+      if (f.ua) { tally.browser++; continue; }
+      if (area >= full) { tally.meets++; continue; }
+      issues.push({ check: 'focus-visible', severity: 'info', key: `2.4.13|${f.element.sel}`, count: 1, marks: [], crop: 'union', elements: [f.element],
+        message: `Focus on this ${what} is visible, but it changes ${area} px² by 3:1 or more, under the 2 px perimeter WCAG 2.4.13 Focus Appearance (AAA) asks for (${full} px²).` });
+    }
+  } finally {
+    await hold(1);
+    await cdp?.detach().catch(() => {});
+    await page.evaluate(([x, y]) => { document.activeElement?.blur?.(); document.getElementById('__itten-focus')?.remove(); window.scrollTo(x, y); }, start).catch(() => {});
+  }
+  return { issues, tally };
 }
 
 // Returns whether the network went quiet within 10 s of the load event,
@@ -951,7 +1053,12 @@ async function inspectRun(url, o = {}) {
       await within(TO.check, 'keeping the line findings', () => keep(page, r, ty.issues, pass));
       const st = await within(TO.check, 'the structure checks', () => measured(page, () => page.evaluate(structure, { checks: STRUCT, system }), r));
       await within(TO.check, 'keeping the structure findings', () => keep(page, r, st.issues, pass));
-      let n = res.issues.length + ty.issues.length + st.issues.length;
+      const ct = await within(TO.check, 'the text and image checks', () => measured(page, () => page.evaluate(content, { checks: CONTENT, system, placeholders: PLACEHOLDERS, patterns: WRITING }), r));
+      await within(TO.check, 'keeping the text and image findings', () => keep(page, r, ct.issues, pass));
+      // Two screenshots a Tab stop: at the key widths only, as contrast is.
+      const fv = keyWidths.includes(w) ? await within(TO.check, 'the focus check', () => focusIssues(page)) : { issues: [], tally: null };
+      await within(TO.check, 'keeping the focus findings', () => keep(page, r, fv.issues, pass));
+      let n = res.issues.length + ty.issues.length + st.issues.length + ct.issues.length + fv.issues.length;
       // Contrast and fonts at the key widths, light and then dark, on the
       // same load: a reader switching the scheme does not reload.
       if (passes.has('contrast') && keyWidths.includes(w)) {
@@ -989,7 +1096,10 @@ async function inspectRun(url, o = {}) {
           await keep(page, r, ci, sp);
         }
       }
-      r.log = `  ${pass.label}: ${plural(n, 'finding')}${passes.has('contrast') && keyWidths.includes(w) ? ', contrast and fonts in light and dark' : ''}`;
+      const t = fv.tally;
+      // Stops that pass are not findings; the log says how many met 2.4.13.
+      const focus = t?.judged ? `, focus: ${t.meets} of ${plural(t.judged, 'stop')} meet WCAG 2.4.13${t.browser ? ` (${t.browser} the browser's own ring, not judged)` : ''}` : '';
+      r.log = `  ${pass.label}: ${plural(n, 'finding')}${passes.has('contrast') && keyWidths.includes(w) ? ', contrast and fonts in light and dark' : ''}${focus}`;
     },
     async text200(page, pass, r) {
       const last = pass.w === keyWidths.at(-1);

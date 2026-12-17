@@ -2,6 +2,30 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
+## 0.7.0 · not yet released
+
+Itten now reads the page's words and images, and tabs through it. Each writing pattern it reports names a source that tells writers to avoid it; patterns that are only a matter of taste are not checked. The six rules that cited no source now cite one, and FBK-04 is a SHOULD.
+
+Added:
+
+- `section-density` (WRT-02, NAV-05): words per section, lines per paragraph and words on the first screen, against the system file's new `density` targets. Without them it reports nothing: no source gives a number of its own.
+- `repeated-copy` (WRT-02): a sentence of 8 words or more said in two sections or more, word for word or nearly.
+- `placeholder-text` (WRT-12, new): lorem ipsum, template blanks such as "[Your name]", and a button, link or heading whose text is only "Button", "Link" or "Heading".
+- `writing-pattern` (WRT-02, WRT-03, WRT-13, WRT-14): a chatbot's reply, Markdown shown as text, "click here" and "more" as link text, words and metaphors from GOV.UK's lists, and capitals across more than one line, as info. Each pattern in the system file's new `voice.avoid` is a warning.
+- `image-broken` (CRF-15): an image that loaded and drew nothing.
+- `image-scale` (SHP-12, new): a bitmap drawn across more device pixels than it has, by more than 1.1 times.
+- `image-aspect` (SHP-11): an image with `object-fit: fill` drawn more than 2% out of its proportions.
+- `focus-visible` (INT-10, WCAG 2.4.7, WCAG 2.4.13): up to 40 Tab stops at the key widths, each screenshotted focused and blurred. A pixel counts as changed at a 3:1 change of contrast, as SC 2.4.13 measures it. Changed pixels covering less than a 1 CSS px perimeter of the control are an error ("focus not visible"); 2.4.7 sets no size, so this is half of 2.4.13's. Under 2.4.13's 2 px perimeter is info. The browser's own ring is not judged against 2.4.13, its second exception.
+- Rules WRT-12, WRT-13, WRT-14 and SHP-12, and sources S26 to S48 in `reference/SOURCES.md`, each read in full on 17 December 2026.
+- `fixtures/content.html` and its twin, `scripts/content-test.js`, and a mutation operator for each new check. The mutation page marks every slot but the repeated-copy ones as exempt from that check, since a slot's markup repeats on every page by design. The fixtures' system file gains `density` and a `voice` list of one word.
+
+Changed:
+
+- LAY-10, TYP-12, SHP-08, MOT-07, FBK-03 and FBK-04 cite Apple, Material, Butterick and Nielsen Norman Group pages. Clauses no source holds are dropped: large type nudged to its sidebearings (LAY-10); one light source, more offset with height and never mixing light directions (SHP-08); and the partial, full and long-content states (FBK-04). FBK-03 keeps spinners for a single module. FBK-04 is a SHOULD: every source words it as advice.
+- CRF-05 cites the CSS specification alone: LAY-10 no longer covers type. CRF-10 and CRF-19 keep their citations, now sourced.
+
+Baselines: a baseline written by 0.6 sees the new checks' findings as new; no fingerprint it holds changes.
+
 ## 0.6.0 · 16 December 2026
 
 Itten now checks what the project's system file already declares and was never read: the measure, the ratio between groups, the grid, the colour roles and their shares, and how many typefaces draw the text. It adds a heading check, loads phone widths as a phone, and prints a rules brief for an agent to read before it writes UI. Every new check without its declaration in the system file reports nothing, or info against a cited rule; none brings a value of Itten's own.

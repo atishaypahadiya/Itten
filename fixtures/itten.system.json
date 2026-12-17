@@ -40,5 +40,7 @@
   },
   "motion": { "durations": { "none": 0, "brief": 100, "standard": 250, "slow": 1000 }, "easings": { "linear": "linear", "standard": [0.2, 0, 0, 1] }, "reducedMotion": "instant" },
   "targets": { "minimum": 24, "comfortable": 44 },
-  "hairline": { "width": 1, "dpr": [1, 2] }
+  "hairline": { "width": 1, "dpr": [1, 2] },
+  "density": { "wordsPerSection": 160, "wordsAboveFold": 400, "linesPerParagraph": 16 },
+  "voice": { "avoid": [{ "pattern": "\\bseamless(ly)?\\b", "why": "The fixtures' voice says what a change does, not that it is smooth." }] }
 }

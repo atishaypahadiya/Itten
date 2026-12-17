@@ -70,4 +70,4 @@ ROADMAP.md        Each version's scope and the test it has to pass.
 CHANGELOG.md      What changed in each version.
 ```
 
-The protocol's craft step has <!--n:craft-rules-->31<!--/n--> up-close rules, and the reference corpus has <!--n:reference-rules-->131<!--/n--> rules with IDs, strengths and evidence levels.
+The protocol's craft step has <!--n:craft-rules-->31<!--/n--> up-close rules, and the reference corpus has <!--n:reference-rules-->135<!--/n--> rules with IDs, strengths and evidence levels.

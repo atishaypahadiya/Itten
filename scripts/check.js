@@ -73,6 +73,9 @@
 // - a check against what the project declared misses its planted defect,
 //   reports on the clean twin, a phone width is not a phone context, or the
 //   rules brief leaves out a declared value (scripts/structure-test.js);
+// - a check on the page's text, images or focus misses its planted defect or
+//   reports on the clean twin, or a writing pattern misses its examples,
+//   matches a near miss or cites no listed source (scripts/content-test.js);
 // - skills/itten does not match the repository's protocol, inspector,
 //   schemas and lockfile, its SKILL.md breaks the Agent Skills
 //   specification, or a copy of it does not run on its own
@@ -482,6 +485,14 @@ try {
   for (const f of await structureTest()) fail('Structure', f);
 } catch (e) {
   fail('Structure', `the structure test could not run: ${e.message.split('\n')[0]}`);
+}
+
+// The page's text, images and focus (fixtures/content.html and its twin).
+try {
+  const { run: contentTest } = await import('./content-test.js');
+  for (const f of await contentTest()) fail('Content', f);
+} catch (e) {
+  fail('Content', `the content test could not run: ${e.message.split('\n')[0]}`);
 }
 
 // -------------------------------------------------------- Moving background

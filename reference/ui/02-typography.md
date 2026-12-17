@@ -127,11 +127,11 @@ Use curly quotes and apostrophes, real ellipses (…), the en dash for ranges (4
 *Why:* these are small, cheap signals of care, and screen readers handle the correct characters better [S17].
 
 ### TYP-12 · Use tabular figures in columns and changing numbers
-Strength: SHOULD · Evidence: craft
+Strength: SHOULD · Evidence: platform
 
 Use tabular (fixed-width) numerals in tables, timers, prices that update, and any column of numbers. Use proportional numerals in running text.
 
-*Why:* proportional digits make columns ragged, and make changing values jitter as their width changes.
+*Why:* proportional digits make columns ragged, and make changing values jitter as their width changes [S36]. In body text, proportional figures space more evenly [S37].
 
 ### TYP-13 · Prefer flat text in spatial interfaces
 Strength: SHOULD · Evidence: platform · Applies to: visionOS

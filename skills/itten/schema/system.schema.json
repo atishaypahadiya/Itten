@@ -523,6 +523,64 @@
           "description": "Device pixel ratios hairlines must land on whole device pixels for."
         }
       }
+    },
+    "density": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "WRT-02, NAV-05: the most text the project allows, read by section-density. Each is optional; without the object, section-density reports nothing.",
+      "properties": {
+        "wordsPerSection": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Words in one section: the text under one heading, or in one landmark before its first heading."
+        },
+        "wordsAboveFold": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Words on the first screen, at each width."
+        },
+        "linesPerParagraph": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Lines in one paragraph, at each width."
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "WRT-01: the project's own voice. writing-pattern reports each pattern in avoid as a warning.",
+      "properties": {
+        "avoid": {
+          "type": "array",
+          "description": "Words or patterns the project's voice avoids: a regular expression, matched without case on each sentence, or an object with the pattern and why.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pattern"
+                ],
+                "properties": {
+                  "pattern": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A regular expression, matched without case on each sentence."
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {
