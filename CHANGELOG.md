@@ -2,7 +2,7 @@
 
 What changed in each version of Itten. Rule IDs refer to `protocol/03-craft.md`; check names to `protocol/04-inspect.md`.
 
-## 0.7.0 · not yet released
+## 0.7.0 · 17 December 2026
 
 Itten now reads the page's words and images, and tabs through it. Each writing pattern it reports names a source that tells writers to avoid it; patterns that are only a matter of taste are not checked. The six rules that cited no source now cite one, and FBK-04 is a SHOULD.
 
@@ -25,6 +25,10 @@ Changed:
 - CRF-05 cites the CSS specification alone: LAY-10 no longer covers type. CRF-10 and CRF-19 keep their citations, now sourced.
 
 Baselines: a baseline written by 0.6 sees the new checks' findings as new; no fingerprint it holds changes.
+
+Exit codes: nothing moves.
+
+Contract: `finding/1` and `report/1` are byte for byte as in 0.6.0, and as released in 0.3.5. The overrides schema's `check` accepts the eight new checks; the system schema adds `density` and `voice.avoid`.
 
 ## 0.6.0 · 16 December 2026
 

@@ -1,6 +1,6 @@
 # Limits
 
-This page states what a run of Itten 0.6.0 covers, as what it measures and where. The [roadmap](../../ROADMAP.md) says which of these the next versions widen.
+This page states what a run of Itten 0.7.0 covers, as what it measures and where. The [roadmap](../../ROADMAP.md) says which of these the next versions widen.
 
 - **Sessions.** Each page loads as a first-time visitor sees it, in a fresh browser context, with only the cookies and storage the page sets during the run. Pages behind a login wait for a later version; the roadmap has yet to schedule them.
 - **States.** A run measures each page in its default state. It hovers, focuses and clicks in the motion pass, to start motion, and tabs through the page to see that focus changes a pixel (`focus-visible`), not whether the change is easy to see. Layouts for hover, focus, error, empty and loading states are an idea in `ROADMAP.md`.
